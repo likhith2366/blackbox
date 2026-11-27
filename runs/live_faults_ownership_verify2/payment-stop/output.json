@@ -1,0 +1,3660 @@
+{
+  "schema_version": "1.0",
+  "system": "blackbox",
+  "incident_id": "LIVE-E413A8",
+  "ablation": "none",
+  "status": "completed",
+  "error": null,
+  "report": {
+    "incident_id": "LIVE-E413A8",
+    "system": "blackbox",
+    "status": "diagnosis",
+    "headline": "Most likely cause: payment-svc - payment-svc was shut down by operator, causing checkout-svc to time out on payment calls",
+    "ranked_causes": [
+      {
+        "rank": 1,
+        "component": "payment-svc",
+        "mechanism": "payment-svc was shut down by operator, causing checkout-svc to time out on payment calls",
+        "confidence": "medium",
+        "evidence_ids": [
+          "log:09ef48cbfd",
+          "log:a38efbf3e5"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "claim_id": "c1",
+        "text": "payment-svc was shut down by operator",
+        "kind": "factual",
+        "evidence_ids": [
+          "log:09ef48cbfd",
+          "log:a38efbf3e5"
+        ]
+      },
+      {
+        "claim_id": "c2",
+        "text": "checkout-svc payment calls timed out due to payment-svc shutdown",
+        "kind": "causal",
+        "evidence_ids": [
+          "log:ff1bab0442",
+          "log:33331aae91",
+          "log:f3b13b0ead",
+          "log:d0201c901a"
+        ]
+      }
+    ],
+    "unresolved_questions": [
+      "Why was payment-svc shut down by operator?"
+    ],
+    "next_check": "Check operator logs for payment-svc shutdown request",
+    "suggested_fix": null,
+    "invalid_citations": [],
+    "normalized_citations": [],
+    "citation_audit": [
+      {
+        "where": "cause1",
+        "raw": "log:09ef48cbfd",
+        "resolved": "log:09ef48cbfd",
+        "method": "exact"
+      },
+      {
+        "where": "cause1",
+        "raw": "log:a38efbf3e5",
+        "resolved": "log:a38efbf3e5",
+        "method": "exact"
+      },
+      {
+        "where": "claim c1",
+        "raw": "log:09ef48cbfd",
+        "resolved": "log:09ef48cbfd",
+        "method": "exact"
+      },
+      {
+        "where": "claim c1",
+        "raw": "log:a38efbf3e5",
+        "resolved": "log:a38efbf3e5",
+        "method": "exact"
+      },
+      {
+        "where": "claim c2",
+        "raw": "log:ff1bab0442",
+        "resolved": "log:ff1bab0442",
+        "method": "exact"
+      },
+      {
+        "where": "claim c2",
+        "raw": "log:33331aae91",
+        "resolved": "log:33331aae91",
+        "method": "exact"
+      },
+      {
+        "where": "claim c2",
+        "raw": "log:f3b13b0ead",
+        "resolved": "log:f3b13b0ead",
+        "method": "exact"
+      },
+      {
+        "where": "claim c2",
+        "raw": "log:d0201c901a",
+        "resolved": "log:d0201c901a",
+        "method": "exact"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "round": 1,
+      "prompt_tokens": 1155,
+      "completion_tokens": 93,
+      "model_seconds": 7.40918319998309,
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_output": "{\n  \"hypotheses\": [],\n  \"tool_calls\": [\n    {\n      \"tool\": \"get_metrics\",\n      \"args\": {\n        \"service\": \"checkout-svc\"\n      }\n    }\n  ],\n  \"decision\": \"continue\",\n  \"rationale\": \"Start by checking the metrics for checkout-svc to understand the error rate and other relevant metrics. This will help identify if there's a spike in errors or other anomalies.\"\n}",
+      "model_decision": "continue",
+      "hypotheses_before": [],
+      "hypotheses_after": [],
+      "hypothesis_changes": [],
+      "tool_requests": [
+        {
+          "call_id": "r1c1",
+          "round": 1,
+          "tool": "get_metrics",
+          "args": {
+            "service": "checkout-svc"
+          }
+        }
+      ],
+      "tool_results": [
+        {
+          "call_id": "r1c1",
+          "tool": "get_metrics",
+          "status": "ok",
+          "records": [
+            {
+              "evidence_id": "metric:a995582eec",
+              "source": "metrics",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:52:45.556Z",
+              "available_time": "2026-11-27T01:57:55.556Z",
+              "version": null,
+              "title": "checkout-svc error_rate",
+              "content": "checkout-svc error_rate (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=0 max=1 last=1\n01:52:45 0; 01:52:50 0; 01:52:55 0; 01:53:00 0; 01:53:05 0; 01:53:10 0; 01:53:15 0; 01:53:20 0; 01:53:25 0; 01:53:30 0; 01:53:35 0; 01:53:40 0; 01:53:45 0; 01:53:50 0; 01:53:55 0; 01:54:00 0; 01:54:05 0; 01:54:10 0; 01:54:15 0; 01:54:20 0; 01:54:25 0; 01:54:30 0; 01:54:35 0; 01:54:40 0; 01:54:45 0; 01:54:50 0; 01:54:55 0; 01:55:00 0; 01:55:05 0; 01:55:10 0; 01:55:15 0; 01:55:20 0; 01:55:25 0; 01:55:30 0; 01:55:35 0; 01:55:40 0; 01:55:45 0; 01:55:50 0; 01:55:55 0; 01:56:00 0; 01:56:05 0; 01:56:10 0; 01:56:15 0; 01:56:20 0; 01:56:25 0; 01:56:30 0; 01:56:35 0; 01:56:40 0; 01:56:45 0; 01:56:50 0; 01:56:55 0; 01:57:00 0; 01:57:05 0; 01:57:10 0; 01:57:15 0; 01:57:20 0; 01:57:25 0; 01:57:30 0; 01:57:35 1; 01:57:40 1; 01:57:45 1; 01:57:50 1; 01:57:55 1",
+              "content_ref": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0",
+              "attributes": {
+                "metric": "error_rate",
+                "points": 63,
+                "min": 0.0,
+                "max": 1.0,
+                "last": 1.0,
+                "backend": "prometheus",
+                "query": "query_range error_rate{job=\"checkout-svc\"} step=5s",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "metric:2c75daf62b",
+              "source": "metrics",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:52:45.556Z",
+              "available_time": "2026-11-27T01:57:55.556Z",
+              "version": null,
+              "title": "checkout-svc inflight_requests",
+              "content": "checkout-svc inflight_requests (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=0 max=8 last=8\n01:52:45 1; 01:52:50 0; 01:52:55 0; 01:53:00 0; 01:53:05 0; 01:53:10 0; 01:53:15 0; 01:53:20 0; 01:53:25 2; 01:53:30 0; 01:53:35 0; 01:53:40 1; 01:53:45 0; 01:53:50 1; 01:53:55 0; 01:54:00 0; 01:54:05 1; 01:54:10 0; 01:54:15 1; 01:54:20 0; 01:54:25 0; 01:54:30 0; 01:54:35 0; 01:54:40 0; 01:54:45 0; 01:54:50 0; 01:54:55 0; 01:55:00 0; 01:55:05 0; 01:55:10 3; 01:55:15 0; 01:55:20 0; 01:55:25 0; 01:55:30 0; 01:55:35 0; 01:55:40 0; 01:55:45 0; 01:55:50 0; 01:55:55 0; 01:56:00 1; 01:56:05 0; 01:56:10 0; 01:56:15 0; 01:56:20 0; 01:56:25 2; 01:56:30 0; 01:56:35 0; 01:56:40 0; 01:56:45 0; 01:56:50 0; 01:56:55 0; 01:57:00 0; 01:57:05 0; 01:57:10 1; 01:57:15 0; 01:57:20 0; 01:57:25 1; 01:57:30 0; 01:57:35 7; 01:57:40 6; 01:57:45 5; 01:57:50 6; 01:57:55 8",
+              "content_ref": "http://127.0.0.1:9090/graph?g0.expr=inflight_requests%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0",
+              "attributes": {
+                "metric": "inflight_requests",
+                "points": 63,
+                "min": 0.0,
+                "max": 8.0,
+                "last": 8.0,
+                "backend": "prometheus",
+                "query": "query_range inflight_requests{job=\"checkout-svc\"} step=5s",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:9090/graph?g0.expr=inflight_requests%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "metric:606b2c6fb1",
+              "source": "metrics",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:52:45.556Z",
+              "available_time": "2026-11-27T01:57:55.556Z",
+              "version": null,
+              "title": "checkout-svc latency_p50_ms",
+              "content": "checkout-svc latency_p50_ms (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=35.57 max=2011.98 last=2009.9\n01:52:45 46.43; 01:52:50 46.59; 01:52:55 37.37; 01:53:00 36.44; 01:53:05 50.09; 01:53:10 43.57; 01:53:15 38.37; 01:53:20 41.26; 01:53:25 40.18; 01:53:30 52.73; 01:53:35 47.93; 01:53:40 42.5; 01:53:45 55.57; 01:53:50 59.55; 01:53:55 49.6; 01:54:00 40.06; 01:54:05 52.66; 01:54:10 50.11; 01:54:15 49.98; 01:54:20 52.69; 01:54:25 44.84; 01:54:30 42.88; 01:54:35 56.55; 01:54:40 50.29; 01:54:45 45.44; 01:54:50 43.23; 01:54:55 42.32; 01:55:00 35.57; 01:55:05 41.72; 01:55:10 43.81; 01:55:15 53.73; 01:55:20 53.73; 01:55:25 43.13; 01:55:30 52.37; 01:55:35 54.97; 01:55:40 43.13; 01:55:45 53.17; 01:55:50 52.14; 01:55:55 56.63; 01:56:00 50.33; 01:56:05 56.8; 01:56:10 48.99; 01:56:15 39.83; 01:56:20 52.1; 01:56:25 51.68; 01:56:30 52.73; 01:56:35 43.04; 01:56:40 47.61; 01:56:45 52.43; 01:56:50 51.84; 01:56:55 51.57; 01:57:00 64.31; 01:57:05 36.85; 01:57:10 55.29; 01:57:15 43.4; 01:57:20 48.78; 01:57:25 43.22; 01:57:30 39.73; 01:57:35 2007.13; 01:57:40 2011.01; 01:57:45 2011.98; 01:57:50 2008.89; 01:57:55 2009.9",
+              "content_ref": "http://127.0.0.1:9090/graph?g0.expr=latency_p50_ms%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0",
+              "attributes": {
+                "metric": "latency_p50_ms",
+                "points": 63,
+                "min": 35.57,
+                "max": 2011.98,
+                "last": 2009.9,
+                "backend": "prometheus",
+                "query": "query_range latency_p50_ms{job=\"checkout-svc\"} step=5s",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:9090/graph?g0.expr=latency_p50_ms%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "metric:be258df804",
+              "source": "metrics",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:52:45.556Z",
+              "available_time": "2026-11-27T01:57:55.556Z",
+              "version": null,
+              "title": "checkout-svc latency_p95_ms",
+              "content": "checkout-svc latency_p95_ms (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=50.99 max=2120.26 last=2012.75\n01:52:45 65.73; 01:52:50 460.16; 01:52:55 286.08; 01:53:00 58.17; 01:53:05 64.65; 01:53:10 407.07; 01:53:15 437.5; 01:53:20 327.14; 01:53:25 437.34; 01:53:30 448.19; 01:53:35 588.46; 01:53:40 626.37; 01:53:45 631.48; 01:53:50 696.45; 01:53:55 614.33; 01:54:00 609.44; 01:54:05 692.81; 01:54:10 703.86; 01:54:15 509.15; 01:54:20 571.29; 01:54:25 698.7; 01:54:30 60.21; 01:54:35 604.7; 01:54:40 523.83; 01:54:45 55.91; 01:54:50 366.94; 01:54:55 674.81; 01:55:00 67.58; 01:55:05 52.81; 01:55:10 68.67; 01:55:15 552.4; 01:55:20 552.4; 01:55:25 296.56; 01:55:30 431.32; 01:55:35 313.05; 01:55:40 432.33; 01:55:45 280.08; 01:55:50 696.8; 01:55:55 602.62; 01:56:00 670.64; 01:56:05 682.51; 01:56:10 572.26; 01:56:15 66.53; 01:56:20 522.01; 01:56:25 69.02; 01:56:30 691.04; 01:56:35 508.55; 01:56:40 66.64; 01:56:45 341.41; 01:56:50 290.94; 01:56:55 697.73; 01:57:00 711.99; 01:57:05 69.41; 01:57:10 694.44; 01:57:15 623.45; 01:57:20 50.99; 01:57:25 587.12; 01:57:30 599.84; 01:57:35 2120.26; 01:57:40 2016.33; 01:57:45 2015.19; 01:57:50 2015.75; 01:57:55 2012.75",
+              "content_ref": "http://127.0.0.1:9090/graph?g0.expr=latency_p95_ms%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0",
+              "attributes": {
+                "metric": "latency_p95_ms",
+                "points": 63,
+                "min": 50.99,
+                "max": 2120.26,
+                "last": 2012.75,
+                "backend": "prometheus",
+                "query": "query_range latency_p95_ms{job=\"checkout-svc\"} step=5s",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:9090/graph?g0.expr=latency_p95_ms%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "metric:61947a91b1",
+              "source": "metrics",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:52:45.556Z",
+              "available_time": "2026-11-27T01:57:55.556Z",
+              "version": null,
+              "title": "checkout-svc requests_per_s",
+              "content": "checkout-svc requests_per_s (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=1 max=5 last=3\n01:52:45 4; 01:52:50 4.4; 01:52:55 1.2; 01:53:00 1.6; 01:53:05 1.8; 01:53:10 2; 01:53:15 2.6; 01:53:20 2.6; 01:53:25 1.2; 01:53:30 2.4; 01:53:35 2.8; 01:53:40 2.2; 01:53:45 4.2; 01:53:50 2.8; 01:53:55 2.6; 01:54:00 3.8; 01:54:05 4; 01:54:10 3.6; 01:54:15 3.4; 01:54:20 2.2; 01:54:25 2.4; 01:54:30 4.2; 01:54:35 3.6; 01:54:40 2; 01:54:45 2.2; 01:54:50 2.2; 01:54:55 3.4; 01:55:00 3.2; 01:55:05 2.4; 01:55:10 3.8; 01:55:15 4.6; 01:55:20 4.6; 01:55:25 4; 01:55:30 3; 01:55:35 3.6; 01:55:40 2; 01:55:45 2.6; 01:55:50 2.4; 01:55:55 3.8; 01:56:00 3.8; 01:56:05 2.8; 01:56:10 5; 01:56:15 3.6; 01:56:20 3.8; 01:56:25 2.2; 01:56:30 3.8; 01:56:35 3.4; 01:56:40 2.2; 01:56:45 2.2; 01:56:50 2.6; 01:56:55 3.2; 01:57:00 3.4; 01:57:05 1.4; 01:57:10 2.4; 01:57:15 3.2; 01:57:20 1; 01:57:25 3; 01:57:30 3.2; 01:57:35 2.2; 01:57:40 3.4; 01:57:45 3.4; 01:57:50 3.4; 01:57:55 3",
+              "content_ref": "http://127.0.0.1:9090/graph?g0.expr=requests_per_s%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0",
+              "attributes": {
+                "metric": "requests_per_s",
+                "points": 63,
+                "min": 1.0,
+                "max": 5.0,
+                "last": 3.0,
+                "backend": "prometheus",
+                "query": "query_range requests_per_s{job=\"checkout-svc\"} step=5s",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:9090/graph?g0.expr=requests_per_s%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "metric:62245f1f58",
+              "source": "metrics",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:52:45.556Z",
+              "available_time": "2026-11-27T01:57:55.556Z",
+              "version": null,
+              "title": "checkout-svc upstream_attempts_per_s",
+              "content": "checkout-svc upstream_attempts_per_s (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=1 max=5 last=3.4\n01:52:45 4.2; 01:52:50 4.2; 01:52:55 1.2; 01:53:00 1.6; 01:53:05 1.8; 01:53:10 2; 01:53:15 2.6; 01:53:20 2.6; 01:53:25 1.6; 01:53:30 2; 01:53:35 2.8; 01:53:40 2.4; 01:53:45 4; 01:53:50 3; 01:53:55 2.4; 01:54:00 3.8; 01:54:05 4.2; 01:54:10 3.4; 01:54:15 3.6; 01:54:20 2; 01:54:25 2.4; 01:54:30 4.2; 01:54:35 3.6; 01:54:40 2; 01:54:45 2.2; 01:54:50 2.2; 01:54:55 3.4; 01:55:00 3.2; 01:55:05 2.4; 01:55:10 4.4; 01:55:15 4; 01:55:20 4; 01:55:25 4; 01:55:30 3; 01:55:35 3.6; 01:55:40 2; 01:55:45 2.6; 01:55:50 2.4; 01:55:55 3.8; 01:56:00 4; 01:56:05 2.6; 01:56:10 5; 01:56:15 3.6; 01:56:20 3.8; 01:56:25 2.6; 01:56:30 3.4; 01:56:35 3.4; 01:56:40 2.2; 01:56:45 2.2; 01:56:50 2.6; 01:56:55 3.2; 01:57:00 3.4; 01:57:05 1.4; 01:57:10 2.6; 01:57:15 3; 01:57:20 1; 01:57:25 3.2; 01:57:30 3; 01:57:35 3.8; 01:57:40 3.2; 01:57:45 3.2; 01:57:50 3.6; 01:57:55 3.4",
+              "content_ref": "http://127.0.0.1:9090/graph?g0.expr=upstream_attempts_per_s%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0",
+              "attributes": {
+                "metric": "upstream_attempts_per_s",
+                "points": 63,
+                "min": 1.0,
+                "max": 5.0,
+                "last": 3.4,
+                "backend": "prometheus",
+                "query": "query_range upstream_attempts_per_s{job=\"checkout-svc\"} step=5s",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:9090/graph?g0.expr=upstream_attempts_per_s%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "metric:f1a448737d",
+              "source": "metrics",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:52:45.556Z",
+              "available_time": "2026-11-27T01:57:55.556Z",
+              "version": null,
+              "title": "checkout-svc upstream_errors_per_s",
+              "content": "checkout-svc upstream_errors_per_s (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=0 max=3.4 last=3\n01:52:45 0; 01:52:50 0; 01:52:55 0; 01:53:00 0; 01:53:05 0; 01:53:10 0; 01:53:15 0; 01:53:20 0; 01:53:25 0; 01:53:30 0; 01:53:35 0; 01:53:40 0; 01:53:45 0; 01:53:50 0; 01:53:55 0; 01:54:00 0; 01:54:05 0; 01:54:10 0; 01:54:15 0; 01:54:20 0; 01:54:25 0; 01:54:30 0; 01:54:35 0; 01:54:40 0; 01:54:45 0; 01:54:50 0; 01:54:55 0; 01:55:00 0; 01:55:05 0; 01:55:10 0; 01:55:15 0; 01:55:20 0; 01:55:25 0; 01:55:30 0; 01:55:35 0; 01:55:40 0; 01:55:45 0; 01:55:50 0; 01:55:55 0; 01:56:00 0; 01:56:05 0; 01:56:10 0; 01:56:15 0; 01:56:20 0; 01:56:25 0; 01:56:30 0; 01:56:35 0; 01:56:40 0; 01:56:45 0; 01:56:50 0; 01:56:55 0; 01:57:00 0; 01:57:05 0; 01:57:10 0; 01:57:15 0; 01:57:20 0; 01:57:25 0; 01:57:30 0; 01:57:35 2.4; 01:57:40 3.4; 01:57:45 3.4; 01:57:50 3.4; 01:57:55 3",
+              "content_ref": "http://127.0.0.1:9090/graph?g0.expr=upstream_errors_per_s%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0",
+              "attributes": {
+                "metric": "upstream_errors_per_s",
+                "points": 63,
+                "min": 0.0,
+                "max": 3.4,
+                "last": 3.0,
+                "backend": "prometheus",
+                "query": "query_range upstream_errors_per_s{job=\"checkout-svc\"} step=5s",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:9090/graph?g0.expr=upstream_errors_per_s%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0"
+              },
+              "truncated": false,
+              "fixture": false
+            }
+          ],
+          "total_matches": 7,
+          "truncated": false,
+          "error": null,
+          "elapsed_ms": 80.38960001431406,
+          "is_retry": false
+        }
+      ],
+      "invalid_citations": [],
+      "normalized_citations": [],
+      "duplicate_calls": [],
+      "citation_audit": [],
+      "orchestration_rules": [
+        "first-tool rule: no evidence yet, so >=1 tool call required and decision limited to 'continue' (orchestration, not model behaviour)"
+      ],
+      "context": {
+        "num_ctx": 8192,
+        "num_predict": 900,
+        "fixed_tokens": 1186,
+        "fixed_part_cut": false,
+        "prompt_tokens_est": 1160,
+        "prompt_tokens_actual": 1155,
+        "unchecked_sources_shown": null,
+        "attempts": 1,
+        "prompt_truncated_by_server": false
+      },
+      "stop_decision": "continue",
+      "stop_reason": ""
+    },
+    {
+      "round": 2,
+      "prompt_tokens": 5450,
+      "completion_tokens": 473,
+      "model_seconds": 10.375446600024588,
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_output": "{\n  \"hypotheses\": [\n    {\n      \"id\": \"h1\",\n      \"component\": \"checkout-svc\",\n      \"mechanism\": \"rate limiting\",\n      \"status\": \"active\",\n      \"confidence\": \"low\",\n      \"supporting\": [\n        \"metric:61947a91b1: requests_per_s increased to 3\"\n      ],\n      \"contradicting\": []\n    },\n    {\n      \"id\": \"h2\",\n      \"component\": \"checkout-svc\",\n      \"mechanism\": \"payment-svc timeout\",\n      \"status\": \"active\",\n      \"confidence\": \"medium\",\n      \"supporting\": [\n        \"metric:62245f1f58: upstream_attempts_per_s increased to 3.4\"\n      ],\n      \"contradicting\": []\n    },\n    {\n      \"id\": \"h3\",\n      \"component\": \"checkout-svc\",\n      \"mechanism\": \"payment-svc overload\",\n      \"status\": \"active\",\n      \"confidence\": \"medium\",\n      \"supporting\": [\n        \"metric:62245f1f58: upstream_attempts_per_s increased to 3.4\"\n      ],\n      \"contradicting\": []\n    }\n  ],\n  \"tool_calls\": [\n    {\n      \"tool\": \"get_metrics\",\n      \"args\": {\n        \"service\": \"checkout-svc\",\n        \"metric\": \"error_rate\",\n        \"start\": \"2026-11-27T01:52:45.556Z\",\n        \"end\": \"2026-11-27T01:57:55.556Z\"\n      }\n    }\n  ],\n  \"decision\": \"diagnose\",\n  \"rationale\": \"The error rate metric is already retrieved as metric:a995582eec, so no need for additional calls. The error rate is 1.0, which is high. The upstream_attempts_per_s metric shows a steady increase to 3.4, suggesting payment-svc issues. The error rate spike is likely due to payment-svc timeouts causing checkout-svc to fail.\"\n}",
+      "model_decision": "diagnose",
+      "hypotheses_before": [],
+      "hypotheses_after": [
+        {
+          "hypothesis_id": "h1",
+          "component": "checkout-svc",
+          "mechanism": "rate limiting",
+          "status": "active",
+          "confidence": "low",
+          "supporting": [
+            "metric:61947a91b1"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h2",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc timeout",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h3",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc overload",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        }
+      ],
+      "hypothesis_changes": [
+        "+ h1 [active/low] checkout-svc: rate limiting",
+        "+ h2 [active/medium] checkout-svc: payment-svc timeout",
+        "+ h3 [active/medium] checkout-svc: payment-svc overload"
+      ],
+      "tool_requests": [
+        {
+          "call_id": "r2c1",
+          "round": 2,
+          "tool": "get_metrics",
+          "args": {
+            "service": "checkout-svc",
+            "metric": "error_rate",
+            "start": "2026-11-27T01:52:45.556Z",
+            "end": "2026-11-27T01:57:55.556Z"
+          }
+        }
+      ],
+      "tool_results": [
+        {
+          "call_id": "r2c1",
+          "tool": "get_metrics",
+          "status": "ok",
+          "records": [
+            {
+              "evidence_id": "metric:62e18e5364",
+              "source": "metrics",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:52:45.556Z",
+              "available_time": "2026-11-27T01:57:55.556Z",
+              "version": null,
+              "title": "checkout-svc error_rate",
+              "content": "checkout-svc error_rate (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=0 max=1 last=1\n01:52:45 0; 01:52:50 0; 01:52:55 0; 01:53:00 0; 01:53:05 0; 01:53:10 0; 01:53:15 0; 01:53:20 0; 01:53:25 0; 01:53:30 0; 01:53:35 0; 01:53:40 0; 01:53:45 0; 01:53:50 0; 01:53:55 0; 01:54:00 0; 01:54:05 0; 01:54:10 0; 01:54:15 0; 01:54:20 0; 01:54:25 0; 01:54:30 0; 01:54:35 0; 01:54:40 0; 01:54:45 0; 01:54:50 0; 01:54:55 0; 01:55:00 0; 01:55:05 0; 01:55:10 0; 01:55:15 0; 01:55:20 0; 01:55:25 0; 01:55:30 0; 01:55:35 0; 01:55:40 0; 01:55:45 0; 01:55:50 0; 01:55:55 0; 01:56:00 0; 01:56:05 0; 01:56:10 0; 01:56:15 0; 01:56:20 0; 01:56:25 0; 01:56:30 0; 01:56:35 0; 01:56:40 0; 01:56:45 0; 01:56:50 0; 01:56:55 0; 01:57:00 0; 01:57:05 0; 01:57:10 0; 01:57:15 0; 01:57:20 0; 01:57:25 0; 01:57:30 0; 01:57:35 1; 01:57:40 1; 01:57:45 1; 01:57:50 1; 01:57:55 1",
+              "content_ref": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0",
+              "attributes": {
+                "metric": "error_rate",
+                "points": 63,
+                "min": 0.0,
+                "max": 1.0,
+                "last": 1.0,
+                "backend": "prometheus",
+                "query": "query_range error_rate{job=\"checkout-svc\"} step=5s",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0"
+              },
+              "truncated": false,
+              "fixture": false
+            }
+          ],
+          "total_matches": 1,
+          "truncated": false,
+          "error": null,
+          "elapsed_ms": 9.611799963749945,
+          "is_retry": false
+        }
+      ],
+      "invalid_citations": [],
+      "normalized_citations": [
+        "metric:61947a91b1: requests_per_s increased to 3 -> metric:61947a91b1",
+        "metric:62245f1f58: upstream_attempts_per_s increased to 3.4 -> metric:62245f1f58",
+        "metric:62245f1f58: upstream_attempts_per_s increased to 3.4 -> metric:62245f1f58"
+      ],
+      "duplicate_calls": [],
+      "citation_audit": [
+        {
+          "where": "h1.supporting",
+          "raw": "metric:61947a91b1: requests_per_s increased to 3",
+          "resolved": "metric:61947a91b1",
+          "method": "embedded"
+        },
+        {
+          "where": "h2.supporting",
+          "raw": "metric:62245f1f58: upstream_attempts_per_s increased to 3.4",
+          "resolved": "metric:62245f1f58",
+          "method": "embedded"
+        },
+        {
+          "where": "h3.supporting",
+          "raw": "metric:62245f1f58: upstream_attempts_per_s increased to 3.4",
+          "resolved": "metric:62245f1f58",
+          "method": "embedded"
+        }
+      ],
+      "orchestration_rules": [
+        "change check: no call yet to list_deployments, search_commits"
+      ],
+      "context": {
+        "num_ctx": 8192,
+        "num_predict": 900,
+        "fixed_tokens": 1195,
+        "fixed_part_cut": false,
+        "notebook_budget": 5947,
+        "notebook_tokens": 4291,
+        "records_retrieved": 7,
+        "records_full": 7,
+        "records_one_line": 0,
+        "records_omitted": 0,
+        "prompt_tokens_est": 5455,
+        "prompt_tokens_actual": 5450,
+        "unchecked_sources_shown": null,
+        "attempts": 1,
+        "prompt_truncated_by_server": false
+      },
+      "stop_decision": "continue",
+      "stop_reason": "diagnose refused by change check: no call yet to list_deployments, search_commits"
+    },
+    {
+      "round": 3,
+      "prompt_tokens": 3475,
+      "completion_tokens": 488,
+      "model_seconds": 9.977002699975856,
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_output": "{\n  \"hypotheses\": [\n    {\n      \"id\": \"h1\",\n      \"component\": \"checkout-svc\",\n      \"mechanism\": \"rate limiting\",\n      \"status\": \"active\",\n      \"confidence\": \"low\",\n      \"supporting\": [\n        \"metric:61947a91b1\"\n      ],\n      \"contradicting\": []\n    },\n    {\n      \"id\": \"h2\",\n      \"component\": \"checkout-svc\",\n      \"mechanism\": \"payment-svc timeout\",\n      \"status\": \"active\",\n      \"confidence\": \"medium\",\n      \"supporting\": [\n        \"metric:62245f1f58\"\n      ],\n      \"contradicting\": []\n    },\n    {\n      \"id\": \"h3\",\n      \"component\": \"checkout-svc\",\n      \"mechanism\": \"payment-svc overload\",\n      \"status\": \"active\",\n      \"confidence\": \"medium\",\n      \"supporting\": [\n        \"metric:62245f1f58\"\n      ],\n      \"contradicting\": []\n    }\n  ],\n  \"tool_calls\": [\n    {\n      \"tool\": \"list_deployments\",\n      \"args\": {}\n    },\n    {\n      \"tool\": \"search_commits\",\n      \"args\": {}\n    }\n  ],\n  \"decision\": \"diagnose\",\n  \"rationale\": \"The alert is for checkout-svc error rate > 0.1 for 15s. The metric:62245f1f58 shows upstream_attempts_per_s (checkout-svc) has a spike to 4.4 at 01:55:10, which aligns with the error rate spike. The error rate metric (metric:62e18e5364) shows 0 until 01:55:15, then jumps to 1. This suggests payment-svc is timing out (h2) or being overloaded (h3). The rate limiting hypothesis (h1) is less likely because requests_per_s (metric:61947a91b1) is stable at ~3. The deployments and commits will help confirm if there was a recent change that caused payment-svc to fail.\"\n  }",
+      "model_decision": "diagnose",
+      "hypotheses_before": [
+        {
+          "hypothesis_id": "h1",
+          "component": "checkout-svc",
+          "mechanism": "rate limiting",
+          "status": "active",
+          "confidence": "low",
+          "supporting": [
+            "metric:61947a91b1"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h2",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc timeout",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h3",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc overload",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        }
+      ],
+      "hypotheses_after": [
+        {
+          "hypothesis_id": "h1",
+          "component": "checkout-svc",
+          "mechanism": "rate limiting",
+          "status": "active",
+          "confidence": "low",
+          "supporting": [
+            "metric:61947a91b1"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h2",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc timeout",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h3",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc overload",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        }
+      ],
+      "hypothesis_changes": [],
+      "tool_requests": [
+        {
+          "call_id": "r3c1",
+          "round": 3,
+          "tool": "list_deployments",
+          "args": {}
+        },
+        {
+          "call_id": "r3c2",
+          "round": 3,
+          "tool": "search_commits",
+          "args": {}
+        }
+      ],
+      "tool_results": [
+        {
+          "call_id": "r3c1",
+          "tool": "list_deployments",
+          "status": "ok",
+          "records": [
+            {
+              "evidence_id": "deploy:d-808",
+              "source": "deployments",
+              "service": "checkout-svc",
+              "event_time": "2026-11-26T19:25:55.156Z",
+              "available_time": "2026-11-26T19:25:55.710Z",
+              "version": "1.8.2",
+              "title": "deployment of checkout-svc 1.8.2",
+              "content": "2026-11-26T19:25:55.156Z deployment d-808 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-808",
+              "attributes": {
+                "deploy_id": "d-808",
+                "build_id": "b-1215",
+                "commit": "b7ae74f",
+                "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-809",
+              "source": "deployments",
+              "service": "payment-svc",
+              "event_time": "2026-11-26T19:26:08.328Z",
+              "available_time": "2026-11-26T19:26:09.492Z",
+              "version": "2.4.1",
+              "title": "deployment of payment-svc 2.4.1",
+              "content": "2026-11-26T19:26:08.328Z deployment d-809 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-809",
+              "attributes": {
+                "deploy_id": "d-809",
+                "build_id": "b-1214",
+                "commit": "b7ae74f",
+                "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-810",
+              "source": "deployments",
+              "service": "checkout-svc",
+              "event_time": "2026-11-26T19:26:11.601Z",
+              "available_time": "2026-11-26T19:26:12.152Z",
+              "version": "1.8.2",
+              "title": "deployment of checkout-svc 1.8.2",
+              "content": "2026-11-26T19:26:11.601Z deployment d-810 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-810",
+              "attributes": {
+                "deploy_id": "d-810",
+                "build_id": "b-1215",
+                "commit": "b7ae74f",
+                "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-811",
+              "source": "deployments",
+              "service": "checkout-svc",
+              "event_time": "2026-11-26T19:31:44.307Z",
+              "available_time": "2026-11-26T19:31:44.881Z",
+              "version": "1.9.0",
+              "title": "deployment of checkout-svc 1.9.0",
+              "content": "2026-11-26T19:31:44.307Z deployment d-811 of checkout-svc version 1.9.0 to demo-local build=b-1278 commit=04a9433 artifact_digest=sha256:79f5cffdd02fce227a836d78fd59d2b7ba366ee5a445e4e06aaae5ca91c56793 by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-811",
+              "attributes": {
+                "deploy_id": "d-811",
+                "build_id": "b-1278",
+                "commit": "04a9433",
+                "commit_full": "04a9433f72dc6d965720e74c78086731791ecf20",
+                "artifact_digest": "sha256:79f5cffdd02fce227a836d78fd59d2b7ba366ee5a445e4e06aaae5ca91c56793",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-812",
+              "source": "deployments",
+              "service": "payment-svc",
+              "event_time": "2026-11-26T19:38:30.531Z",
+              "available_time": "2026-11-26T19:38:31.705Z",
+              "version": "2.4.1",
+              "title": "deployment of payment-svc 2.4.1",
+              "content": "2026-11-26T19:38:30.531Z deployment d-812 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-812",
+              "attributes": {
+                "deploy_id": "d-812",
+                "build_id": "b-1214",
+                "commit": "b7ae74f",
+                "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-813",
+              "source": "deployments",
+              "service": "checkout-svc",
+              "event_time": "2026-11-26T19:38:33.807Z",
+              "available_time": "2026-11-26T19:38:34.348Z",
+              "version": "1.8.2",
+              "title": "deployment of checkout-svc 1.8.2",
+              "content": "2026-11-26T19:38:33.807Z deployment d-813 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-813",
+              "attributes": {
+                "deploy_id": "d-813",
+                "build_id": "b-1215",
+                "commit": "b7ae74f",
+                "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-814",
+              "source": "deployments",
+              "service": "payment-svc",
+              "event_time": "2026-11-26T20:43:39.777Z",
+              "available_time": "2026-11-26T20:43:41.565Z",
+              "version": "2.4.1",
+              "title": "deployment of payment-svc 2.4.1",
+              "content": "2026-11-26T20:43:39.777Z deployment d-814 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-814",
+              "attributes": {
+                "deploy_id": "d-814",
+                "build_id": "b-1214",
+                "commit": "b7ae74f",
+                "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-815",
+              "source": "deployments",
+              "service": "checkout-svc",
+              "event_time": "2026-11-26T20:43:43.671Z",
+              "available_time": "2026-11-26T20:43:44.237Z",
+              "version": "1.8.2",
+              "title": "deployment of checkout-svc 1.8.2",
+              "content": "2026-11-26T20:43:43.671Z deployment d-815 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-815",
+              "attributes": {
+                "deploy_id": "d-815",
+                "build_id": "b-1215",
+                "commit": "b7ae74f",
+                "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-816",
+              "source": "deployments",
+              "service": "payment-svc",
+              "event_time": "2026-11-26T20:43:57.650Z",
+              "available_time": "2026-11-26T20:43:58.840Z",
+              "version": "2.4.1",
+              "title": "deployment of payment-svc 2.4.1",
+              "content": "2026-11-26T20:43:57.650Z deployment d-816 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-816",
+              "attributes": {
+                "deploy_id": "d-816",
+                "build_id": "b-1214",
+                "commit": "b7ae74f",
+                "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-817",
+              "source": "deployments",
+              "service": "checkout-svc",
+              "event_time": "2026-11-26T20:44:00.972Z",
+              "available_time": "2026-11-26T20:44:01.535Z",
+              "version": "1.8.2",
+              "title": "deployment of checkout-svc 1.8.2",
+              "content": "2026-11-26T20:44:00.972Z deployment d-817 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-817",
+              "attributes": {
+                "deploy_id": "d-817",
+                "build_id": "b-1215",
+                "commit": "b7ae74f",
+                "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-818",
+              "source": "deployments",
+              "service": "checkout-svc",
+              "event_time": "2026-11-26T20:49:33.738Z",
+              "available_time": "2026-11-26T20:49:34.286Z",
+              "version": "1.9.0",
+              "title": "deployment of checkout-svc 1.9.0",
+              "content": "2026-11-26T20:49:33.738Z deployment d-818 of checkout-svc version 1.9.0 to demo-local build=b-1279 commit=f7fddbc artifact_digest=sha256:ce395aa8fe1130c22df7e6cc433e76bd50a030eba1128b09030420d92ea95eb1 by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-818",
+              "attributes": {
+                "deploy_id": "d-818",
+                "build_id": "b-1279",
+                "commit": "f7fddbc",
+                "commit_full": "f7fddbc066dc19bd09ef0d41bfbabe4d87211815",
+                "artifact_digest": "sha256:ce395aa8fe1130c22df7e6cc433e76bd50a030eba1128b09030420d92ea95eb1",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-819",
+              "source": "deployments",
+              "service": "payment-svc",
+              "event_time": "2026-11-26T21:08:44.689Z",
+              "available_time": "2026-11-26T21:08:45.910Z",
+              "version": "2.4.1",
+              "title": "deployment of payment-svc 2.4.1",
+              "content": "2026-11-26T21:08:44.689Z deployment d-819 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-819",
+              "attributes": {
+                "deploy_id": "d-819",
+                "build_id": "b-1214",
+                "commit": "b7ae74f",
+                "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-820",
+              "source": "deployments",
+              "service": "checkout-svc",
+              "event_time": "2026-11-26T21:08:48.029Z",
+              "available_time": "2026-11-26T21:08:48.584Z",
+              "version": "1.8.2",
+              "title": "deployment of checkout-svc 1.8.2",
+              "content": "2026-11-26T21:08:48.029Z deployment d-820 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-820",
+              "attributes": {
+                "deploy_id": "d-820",
+                "build_id": "b-1215",
+                "commit": "b7ae74f",
+                "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-821",
+              "source": "deployments",
+              "service": "payment-svc",
+              "event_time": "2026-11-26T22:08:06.666Z",
+              "available_time": "2026-11-26T22:08:07.880Z",
+              "version": "2.4.1",
+              "title": "deployment of payment-svc 2.4.1",
+              "content": "2026-11-26T22:08:06.666Z deployment d-821 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-821",
+              "attributes": {
+                "deploy_id": "d-821",
+                "build_id": "b-1214",
+                "commit": "b7ae74f",
+                "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-822",
+              "source": "deployments",
+              "service": "checkout-svc",
+              "event_time": "2026-11-26T22:08:10.004Z",
+              "available_time": "2026-11-26T22:08:10.562Z",
+              "version": "1.8.2",
+              "title": "deployment of checkout-svc 1.8.2",
+              "content": "2026-11-26T22:08:10.004Z deployment d-822 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-822",
+              "attributes": {
+                "deploy_id": "d-822",
+                "build_id": "b-1215",
+                "commit": "b7ae74f",
+                "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-823",
+              "source": "deployments",
+              "service": "payment-svc",
+              "event_time": "2026-11-27T01:41:36.459Z",
+              "available_time": "2026-11-27T01:41:37.752Z",
+              "version": "2.4.1",
+              "title": "deployment of payment-svc 2.4.1",
+              "content": "2026-11-27T01:41:36.459Z deployment d-823 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-823",
+              "attributes": {
+                "deploy_id": "d-823",
+                "build_id": "b-1214",
+                "commit": "b7ae74f",
+                "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-824",
+              "source": "deployments",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:41:39.937Z",
+              "available_time": "2026-11-27T01:41:40.489Z",
+              "version": "1.8.2",
+              "title": "deployment of checkout-svc 1.8.2",
+              "content": "2026-11-27T01:41:39.937Z deployment d-824 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-824",
+              "attributes": {
+                "deploy_id": "d-824",
+                "build_id": "b-1215",
+                "commit": "b7ae74f",
+                "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-825",
+              "source": "deployments",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:47:12.704Z",
+              "available_time": "2026-11-27T01:47:13.250Z",
+              "version": "1.9.0",
+              "title": "deployment of checkout-svc 1.9.0",
+              "content": "2026-11-27T01:47:12.704Z deployment d-825 of checkout-svc version 1.9.0 to demo-local build=b-1280 commit=9e2b223 artifact_digest=sha256:e51f018e2de95d5b78de395a04fd17bc326c292d6d13f2d40ecc24e29c29c424 by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-825",
+              "attributes": {
+                "deploy_id": "d-825",
+                "build_id": "b-1280",
+                "commit": "9e2b223",
+                "commit_full": "9e2b2236d639048c6a5348d24783c8bda409b3b1",
+                "artifact_digest": "sha256:e51f018e2de95d5b78de395a04fd17bc326c292d6d13f2d40ecc24e29c29c424",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-826",
+              "source": "deployments",
+              "service": "payment-svc",
+              "event_time": "2026-11-27T01:51:51.650Z",
+              "available_time": "2026-11-27T01:51:52.842Z",
+              "version": "2.4.1",
+              "title": "deployment of payment-svc 2.4.1",
+              "content": "2026-11-27T01:51:51.650Z deployment d-826 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-826",
+              "attributes": {
+                "deploy_id": "d-826",
+                "build_id": "b-1214",
+                "commit": "b7ae74f",
+                "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "deploy:d-827",
+              "source": "deployments",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:51:54.974Z",
+              "available_time": "2026-11-27T01:51:55.520Z",
+              "version": "1.8.2",
+              "title": "deployment of checkout-svc 1.8.2",
+              "content": "2026-11-27T01:51:54.974Z deployment d-827 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-827",
+              "attributes": {
+                "deploy_id": "d-827",
+                "build_id": "b-1215",
+                "commit": "b7ae74f",
+                "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+                "backend": "demo-deploy-records",
+                "mode": "live",
+                "query": "read deployments.jsonl",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+              },
+              "truncated": false,
+              "fixture": false
+            }
+          ],
+          "total_matches": 327,
+          "truncated": true,
+          "error": null,
+          "elapsed_ms": 14.41139995586127,
+          "is_retry": false
+        },
+        {
+          "call_id": "r3c2",
+          "tool": "search_commits",
+          "status": "ok",
+          "records": [
+            {
+              "evidence_id": "commit:b7ae74f",
+              "source": "commits",
+              "service": null,
+              "event_time": "2026-11-19T16:30:00.000Z",
+              "available_time": "2026-11-19T16:30:00.000Z",
+              "version": "b7ae74f",
+              "title": "Update CHANGELOG",
+              "content": "commit b7ae74f 2026-11-19T16:30:00.000Z Likhith Vardhan Goruputi\nUpdate CHANGELOG",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@b7ae74f",
+              "attributes": {
+                "backend": "local-git",
+                "mode": "live",
+                "query": "log -n8 --format=%H\u001f%aI\u001f%cI\u001f%an\u001f%s --until=2026-11-27T01:57:57.424Z b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@b7ae74f",
+                "sha": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "author": "Likhith Vardhan Goruputi"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "commit:b6b0d28",
+              "source": "commits",
+              "service": null,
+              "event_time": "2026-11-19T14:50:00.000Z",
+              "available_time": "2026-11-19T14:50:00.000Z",
+              "version": "b6b0d28",
+              "title": "Note idempotency in payment runbook",
+              "content": "commit b6b0d28 2026-11-19T14:50:00.000Z Praneeth Kadem\nNote idempotency in payment runbook",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@b6b0d28",
+              "attributes": {
+                "backend": "local-git",
+                "mode": "live",
+                "query": "log -n8 --format=%H\u001f%aI\u001f%cI\u001f%an\u001f%s --until=2026-11-27T01:57:57.424Z b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@b6b0d28",
+                "sha": "b6b0d2866296d6a150dcf7c6f58bb3015a840a40",
+                "author": "Praneeth Kadem"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "commit:22dff22",
+              "source": "commits",
+              "service": null,
+              "event_time": "2026-11-18T19:25:00.000Z",
+              "available_time": "2026-11-18T19:25:00.000Z",
+              "version": "22dff22",
+              "title": "Add smoke check script",
+              "content": "commit 22dff22 2026-11-18T19:25:00.000Z Likhith Vardhan Goruputi\nAdd smoke check script",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@22dff22",
+              "attributes": {
+                "backend": "local-git",
+                "mode": "live",
+                "query": "log -n8 --format=%H\u001f%aI\u001f%cI\u001f%an\u001f%s --until=2026-11-27T01:57:57.424Z b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@22dff22",
+                "sha": "22dff22265f2a5511ea7c8d12b554ea721333c8d",
+                "author": "Likhith Vardhan Goruputi"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "commit:0b96926",
+              "source": "commits",
+              "service": null,
+              "event_time": "2026-11-18T15:00:00.000Z",
+              "available_time": "2026-11-18T15:00:00.000Z",
+              "version": "0b96926",
+              "title": "Add architecture notes",
+              "content": "commit 0b96926 2026-11-18T15:00:00.000Z Praneeth Kadem\nAdd architecture notes",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@0b96926",
+              "attributes": {
+                "backend": "local-git",
+                "mode": "live",
+                "query": "log -n8 --format=%H\u001f%aI\u001f%cI\u001f%an\u001f%s --until=2026-11-27T01:57:57.424Z b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@0b96926",
+                "sha": "0b969268754b26d6215984292f9e6758b2bc0180",
+                "author": "Praneeth Kadem"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "commit:2bd56f4",
+              "source": "commits",
+              "service": null,
+              "event_time": "2026-11-17T21:10:00.000Z",
+              "available_time": "2026-11-17T21:10:00.000Z",
+              "version": "2bd56f4",
+              "title": "Add on-call ownership doc",
+              "content": "commit 2bd56f4 2026-11-17T21:10:00.000Z Praneeth Kadem\nAdd on-call ownership doc",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@2bd56f4",
+              "attributes": {
+                "backend": "local-git",
+                "mode": "live",
+                "query": "log -n8 --format=%H\u001f%aI\u001f%cI\u001f%an\u001f%s --until=2026-11-27T01:57:57.424Z b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@2bd56f4",
+                "sha": "2bd56f47dc52823b72dfab5f7f2a874f448f07a3",
+                "author": "Praneeth Kadem"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "commit:cca0cf0",
+              "source": "commits",
+              "service": null,
+              "event_time": "2026-11-17T18:45:00.000Z",
+              "available_time": "2026-11-17T18:45:00.000Z",
+              "version": "cca0cf0",
+              "title": "Add migration notes",
+              "content": "commit cca0cf0 2026-11-17T18:45:00.000Z Likhith Vardhan Goruputi\nAdd migration notes",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@cca0cf0",
+              "attributes": {
+                "backend": "local-git",
+                "mode": "live",
+                "query": "log -n8 --format=%H\u001f%aI\u001f%cI\u001f%an\u001f%s --until=2026-11-27T01:57:57.424Z b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@cca0cf0",
+                "sha": "cca0cf05ef9c76732f23ca587cb6b9a81b6cf5c1",
+                "author": "Likhith Vardhan Goruputi"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "commit:bc90cd2",
+              "source": "commits",
+              "service": null,
+              "event_time": "2026-11-17T14:20:00.000Z",
+              "available_time": "2026-11-17T14:20:00.000Z",
+              "version": "bc90cd2",
+              "title": "Add ruff config",
+              "content": "commit bc90cd2 2026-11-17T14:20:00.000Z Praneeth Kadem\nAdd ruff config",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@bc90cd2",
+              "attributes": {
+                "backend": "local-git",
+                "mode": "live",
+                "query": "log -n8 --format=%H\u001f%aI\u001f%cI\u001f%an\u001f%s --until=2026-11-27T01:57:57.424Z b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@bc90cd2",
+                "sha": "bc90cd22d622e28c4f11f63856ad7788871f2459",
+                "author": "Praneeth Kadem"
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "commit:3ba7168",
+              "source": "commits",
+              "service": null,
+              "event_time": "2026-11-16T20:00:00.000Z",
+              "available_time": "2026-11-16T20:00:00.000Z",
+              "version": "3ba7168",
+              "title": "Document service config options",
+              "content": "commit 3ba7168 2026-11-16T20:00:00.000Z Likhith Vardhan Goruputi\nDocument service config options",
+              "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@3ba7168",
+              "attributes": {
+                "backend": "local-git",
+                "mode": "live",
+                "query": "log -n8 --format=%H\u001f%aI\u001f%cI\u001f%an\u001f%s --until=2026-11-27T01:57:57.424Z b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+                "source_url": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@3ba7168",
+                "sha": "3ba716845e8e97cc9f6a3c9ff0250e8280a4dc75",
+                "author": "Likhith Vardhan Goruputi"
+              },
+              "truncated": false,
+              "fixture": false
+            }
+          ],
+          "total_matches": 8,
+          "truncated": false,
+          "error": null,
+          "elapsed_ms": 357.7086000004783,
+          "is_retry": false
+        }
+      ],
+      "invalid_citations": [],
+      "normalized_citations": [],
+      "duplicate_calls": [],
+      "citation_audit": [
+        {
+          "where": "h1.supporting",
+          "raw": "metric:61947a91b1",
+          "resolved": "metric:61947a91b1",
+          "method": "exact"
+        },
+        {
+          "where": "h2.supporting",
+          "raw": "metric:62245f1f58",
+          "resolved": "metric:62245f1f58",
+          "method": "exact"
+        },
+        {
+          "where": "h3.supporting",
+          "raw": "metric:62245f1f58",
+          "resolved": "metric:62245f1f58",
+          "method": "exact"
+        }
+      ],
+      "orchestration_rules": [
+        "causal gate roles: {'change_based': False, 'change': [], 'mechanism': [], 'effect': [], 'timing': 'n/a'}",
+        "diagnosis gate: h2: mechanism not stated: 'payment-svc timeout' names a symptom or a change, not how the fault produces the symptom"
+      ],
+      "context": {
+        "num_ctx": 8192,
+        "num_predict": 900,
+        "fixed_tokens": 1420,
+        "fixed_part_cut": false,
+        "notebook_budget": 5722,
+        "notebook_tokens": 2090,
+        "records_retrieved": 8,
+        "records_full": 3,
+        "records_one_line": 5,
+        "records_omitted": 0,
+        "prompt_tokens_est": 3480,
+        "prompt_tokens_actual": 3475,
+        "unchecked_sources_shown": null,
+        "attempts": 1,
+        "prompt_truncated_by_server": false
+      },
+      "stop_decision": "continue",
+      "stop_reason": "diagnosis refused: h2: mechanism not stated: 'payment-svc timeout' names a symptom or a change, not how the fault produces the symptom"
+    },
+    {
+      "round": 4,
+      "prompt_tokens": 6920,
+      "completion_tokens": 669,
+      "model_seconds": 20.74464219994843,
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_output": "{\n  \"hypotheses\": [\n    {\n      \"id\": \"h1\",\n      \"component\": \"checkout-svc\",\n      \"mechanism\": \"rate limiting\",\n      \"status\": \"active\",\n      \"confidence\": \"low\",\n      \"supporting\": [\n        \"metric:61947a91b1\"\n      ],\n      \"contradicting\": []\n    },\n    {\n      \"id\": \"h2\",\n      \"component\": \"checkout-svc\",\n      \"mechanism\": \"payment-svc timeout\",\n      \"status\": \"active\",\n      \"confidence\": \"medium\",\n      \"supporting\": [\n        \"metric:62245f1f58\"\n      ],\n      \"contradicting\": []\n    },\n    {\n      \"id\": \"h3\",\n      \"component\": \"checkout-svc\",\n      \"mechanism\": \"payment-svc overload\",\n      \"status\": \"active\",\n      \"confidence\": \"medium\",\n      \"supporting\": [\n        \"metric:62245f1f58\"\n      ],\n      \"contradicting\": []\n    }\n  ],\n  \"tool_calls\": [\n    {\n      \"tool\": \"get_metrics\",\n      \"args\": {\n        \"service\": \"checkout-svc\",\n        \"metric\": \"error_rate\",\n        \"start\": \"2026-11-27T01:52:45.556Z\",\n        \"end\": \"2026-11-27T01:57:57.424Z\"\n      }\n    },\n    {\n      \"tool\": \"get_metrics\",\n      \"args\": {\n        \"service\": \"payment-svc\",\n        \"metric\": \"error_rate\",\n        \"start\": \"2026-11-27T01:52:45.556Z\",\n        \"end\": \"2026-11-27T01:57:57.424Z\"\n      }\n    },\n    {\n      \"tool\": \"search_traces\",\n      \"args\": {\n        \"service\": \"checkout-svc\",\n        \"start\": \"2026-11-27T01:52:45.556Z\",\n        \"end\": \"2026-11-27T01:57:57.424Z\",\n        \"status\": \"error\"\n      }\n    }\n  ],\n  \"decision\": \"diagnose\",\n  \"rationale\": \"The error rate metric for checkout-svc shows a high error rate (1.0) over the window. The upstream_attempts_per_s metric shows spikes in attempts to payment-svc, indicating potential overload. The error rate for payment-svc is not available, but the trace errors suggest payment-svc is failing. The most recent deployment of checkout-svc (v1.9.0) might have introduced a bug, but the error rate is consistent with payment-svc issues. The payment-svc timeout hypothesis is supported by the upstream attempts metric and trace errors.\"\n}",
+      "model_decision": "diagnose",
+      "hypotheses_before": [
+        {
+          "hypothesis_id": "h1",
+          "component": "checkout-svc",
+          "mechanism": "rate limiting",
+          "status": "active",
+          "confidence": "low",
+          "supporting": [
+            "metric:61947a91b1"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h2",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc timeout",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h3",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc overload",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        }
+      ],
+      "hypotheses_after": [
+        {
+          "hypothesis_id": "h1",
+          "component": "checkout-svc",
+          "mechanism": "rate limiting",
+          "status": "active",
+          "confidence": "low",
+          "supporting": [
+            "metric:61947a91b1"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h2",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc timeout",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h3",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc overload",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        }
+      ],
+      "hypothesis_changes": [],
+      "tool_requests": [
+        {
+          "call_id": "r4c1",
+          "round": 4,
+          "tool": "get_metrics",
+          "args": {
+            "service": "checkout-svc",
+            "metric": "error_rate",
+            "start": "2026-11-27T01:52:45.556Z",
+            "end": "2026-11-27T01:57:57.424Z"
+          }
+        },
+        {
+          "call_id": "r4c2",
+          "round": 4,
+          "tool": "get_metrics",
+          "args": {
+            "service": "payment-svc",
+            "metric": "error_rate",
+            "start": "2026-11-27T01:52:45.556Z",
+            "end": "2026-11-27T01:57:57.424Z"
+          }
+        },
+        {
+          "call_id": "r4c3",
+          "round": 4,
+          "tool": "search_traces",
+          "args": {
+            "service": "checkout-svc",
+            "start": "2026-11-27T01:52:45.556Z",
+            "end": "2026-11-27T01:57:57.424Z",
+            "status": "error"
+          }
+        }
+      ],
+      "tool_results": [
+        {
+          "call_id": "r4c1",
+          "tool": "get_metrics",
+          "status": "ok",
+          "records": [
+            {
+              "evidence_id": "metric:a995582eec",
+              "source": "metrics",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:52:45.556Z",
+              "available_time": "2026-11-27T01:57:55.556Z",
+              "version": null,
+              "title": "checkout-svc error_rate",
+              "content": "checkout-svc error_rate (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=0 max=1 last=1\n01:52:45 0; 01:52:50 0; 01:52:55 0; 01:53:00 0; 01:53:05 0; 01:53:10 0; 01:53:15 0; 01:53:20 0; 01:53:25 0; 01:53:30 0; 01:53:35 0; 01:53:40 0; 01:53:45 0; 01:53:50 0; 01:53:55 0; 01:54:00 0; 01:54:05 0; 01:54:10 0; 01:54:15 0; 01:54:20 0; 01:54:25 0; 01:54:30 0; 01:54:35 0; 01:54:40 0; 01:54:45 0; 01:54:50 0; 01:54:55 0; 01:55:00 0; 01:55:05 0; 01:55:10 0; 01:55:15 0; 01:55:20 0; 01:55:25 0; 01:55:30 0; 01:55:35 0; 01:55:40 0; 01:55:45 0; 01:55:50 0; 01:55:55 0; 01:56:00 0; 01:56:05 0; 01:56:10 0; 01:56:15 0; 01:56:20 0; 01:56:25 0; 01:56:30 0; 01:56:35 0; 01:56:40 0; 01:56:45 0; 01:56:50 0; 01:56:55 0; 01:57:00 0; 01:57:05 0; 01:57:10 0; 01:57:15 0; 01:57:20 0; 01:57:25 0; 01:57:30 0; 01:57:35 1; 01:57:40 1; 01:57:45 1; 01:57:50 1; 01:57:55 1",
+              "content_ref": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0",
+              "attributes": {
+                "metric": "error_rate",
+                "points": 63,
+                "min": 0.0,
+                "max": 1.0,
+                "last": 1.0,
+                "backend": "prometheus",
+                "query": "query_range error_rate{job=\"checkout-svc\"} step=5s",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0"
+              },
+              "truncated": false,
+              "fixture": false
+            }
+          ],
+          "total_matches": 1,
+          "truncated": false,
+          "error": null,
+          "elapsed_ms": 39.879800053313375,
+          "is_retry": false
+        },
+        {
+          "call_id": "r4c2",
+          "tool": "get_metrics",
+          "status": "ok",
+          "records": [
+            {
+              "evidence_id": "metric:0a2fe4f47e",
+              "source": "metrics",
+              "service": "payment-svc",
+              "event_time": "2026-11-27T01:52:45.556Z",
+              "available_time": "2026-11-27T01:57:55.556Z",
+              "version": null,
+              "title": "payment-svc error_rate",
+              "content": "payment-svc error_rate (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=0 max=0 last=0\n01:52:45 0; 01:52:50 0; 01:52:55 0; 01:53:00 0; 01:53:05 0; 01:53:10 0; 01:53:15 0; 01:53:20 0; 01:53:25 0; 01:53:30 0; 01:53:35 0; 01:53:40 0; 01:53:45 0; 01:53:50 0; 01:53:55 0; 01:54:00 0; 01:54:05 0; 01:54:10 0; 01:54:15 0; 01:54:20 0; 01:54:25 0; 01:54:30 0; 01:54:35 0; 01:54:40 0; 01:54:45 0; 01:54:50 0; 01:54:55 0; 01:55:00 0; 01:55:05 0; 01:55:10 0; 01:55:15 0; 01:55:20 0; 01:55:25 0; 01:55:30 0; 01:55:35 0; 01:55:40 0; 01:55:45 0; 01:55:50 0; 01:55:55 0; 01:56:00 0; 01:56:05 0; 01:56:10 0; 01:56:15 0; 01:56:20 0; 01:56:25 0; 01:56:30 0; 01:56:35 0; 01:56:40 0; 01:56:45 0; 01:56:50 0; 01:56:55 0; 01:57:00 0; 01:57:05 0; 01:57:10 0; 01:57:15 0; 01:57:20 0; 01:57:25 0; 01:57:30 0; 01:57:35 0; 01:57:40 0; 01:57:45 0; 01:57:50 0; 01:57:55 0",
+              "content_ref": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22payment-svc%22%7D&g0.tab=0",
+              "attributes": {
+                "metric": "error_rate",
+                "points": 63,
+                "min": 0.0,
+                "max": 0.0,
+                "last": 0.0,
+                "backend": "prometheus",
+                "query": "query_range error_rate{job=\"payment-svc\"} step=5s",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22payment-svc%22%7D&g0.tab=0"
+              },
+              "truncated": false,
+              "fixture": false
+            }
+          ],
+          "total_matches": 1,
+          "truncated": false,
+          "error": null,
+          "elapsed_ms": 7.351999985985458,
+          "is_retry": false
+        },
+        {
+          "call_id": "r4c3",
+          "tool": "search_traces",
+          "status": "ok",
+          "records": [
+            {
+              "evidence_id": "trace:6614f6815d03750ae7e51ce058696b55",
+              "source": "traces",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:57:25.938Z",
+              "available_time": "2026-11-27T01:57:25.938Z",
+              "version": null,
+              "title": "checkout-svc POST /orders 2121ms",
+              "content": "trace 6614f6815d03750ae7e51ce058696b55 root=checkout-svc POST /orders start=2026-11-27T01:57:25.938Z duration=2121ms matched_spans=3",
+              "content_ref": "http://127.0.0.1:3200/api/traces/6614f6815d03750ae7e51ce058696b55",
+              "attributes": {
+                "trace_id": "6614f6815d03750ae7e51ce058696b55",
+                "duration_ms": 2121,
+                "matched_spans": 3,
+                "backend": "tempo",
+                "query": "search { resource.service.name = \"checkout-svc\" && status = error }",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:3200/api/traces/6614f6815d03750ae7e51ce058696b55",
+                "matched_span_ids": [
+                  "e6cc470de6a32dcf",
+                  "616e70d20e96ac86",
+                  "443cb6aee2bb9a24"
+                ]
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "trace:3579984573ba955bd8dcbd31e91e76c3",
+              "source": "traces",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:57:26.110Z",
+              "available_time": "2026-11-27T01:57:26.110Z",
+              "version": null,
+              "title": "checkout-svc POST /orders 2012ms",
+              "content": "trace 3579984573ba955bd8dcbd31e91e76c3 root=checkout-svc POST /orders start=2026-11-27T01:57:26.110Z duration=2012ms matched_spans=2",
+              "content_ref": "http://127.0.0.1:3200/api/traces/3579984573ba955bd8dcbd31e91e76c3",
+              "attributes": {
+                "trace_id": "3579984573ba955bd8dcbd31e91e76c3",
+                "duration_ms": 2012,
+                "matched_spans": 2,
+                "backend": "tempo",
+                "query": "search { resource.service.name = \"checkout-svc\" && status = error }",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:3200/api/traces/3579984573ba955bd8dcbd31e91e76c3",
+                "matched_span_ids": [
+                  "07ebc8797e1b66ca",
+                  "7c24ceb1d062db59"
+                ]
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "trace:a00b53914a393c954649ffab404d106d",
+              "source": "traces",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:57:26.343Z",
+              "available_time": "2026-11-27T01:57:26.343Z",
+              "version": null,
+              "title": "checkout-svc POST /orders 2012ms",
+              "content": "trace a00b53914a393c954649ffab404d106d root=checkout-svc POST /orders start=2026-11-27T01:57:26.343Z duration=2012ms matched_spans=2",
+              "content_ref": "http://127.0.0.1:3200/api/traces/a00b53914a393c954649ffab404d106d",
+              "attributes": {
+                "trace_id": "a00b53914a393c954649ffab404d106d",
+                "duration_ms": 2012,
+                "matched_spans": 2,
+                "backend": "tempo",
+                "query": "search { resource.service.name = \"checkout-svc\" && status = error }",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:3200/api/traces/a00b53914a393c954649ffab404d106d",
+                "matched_span_ids": [
+                  "1e7ce1738de4c75e",
+                  "6b43c333845b64a1"
+                ]
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "trace:e93432dadcd3cea397c684170fa63987",
+              "source": "traces",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:57:26.874Z",
+              "available_time": "2026-11-27T01:57:26.874Z",
+              "version": null,
+              "title": "checkout-svc POST /orders 2006ms",
+              "content": "trace e93432dadcd3cea397c684170fa63987 root=checkout-svc POST /orders start=2026-11-27T01:57:26.874Z duration=2006ms matched_spans=2",
+              "content_ref": "http://127.0.0.1:3200/api/traces/e93432dadcd3cea397c684170fa63987",
+              "attributes": {
+                "trace_id": "e93432dadcd3cea397c684170fa63987",
+                "duration_ms": 2006,
+                "matched_spans": 2,
+                "backend": "tempo",
+                "query": "search { resource.service.name = \"checkout-svc\" && status = error }",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:3200/api/traces/e93432dadcd3cea397c684170fa63987",
+                "matched_span_ids": [
+                  "d04a79166577fd7f",
+                  "1452da7887a6caf6"
+                ]
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "trace:9226c7631fed89ccd7c2588e885de98b",
+              "source": "traces",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:57:26.968Z",
+              "available_time": "2026-11-27T01:57:26.968Z",
+              "version": null,
+              "title": "checkout-svc POST /orders 2007ms",
+              "content": "trace 9226c7631fed89ccd7c2588e885de98b root=checkout-svc POST /orders start=2026-11-27T01:57:26.968Z duration=2007ms matched_spans=2",
+              "content_ref": "http://127.0.0.1:3200/api/traces/9226c7631fed89ccd7c2588e885de98b",
+              "attributes": {
+                "trace_id": "9226c7631fed89ccd7c2588e885de98b",
+                "duration_ms": 2007,
+                "matched_spans": 2,
+                "backend": "tempo",
+                "query": "search { resource.service.name = \"checkout-svc\" && status = error }",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:3200/api/traces/9226c7631fed89ccd7c2588e885de98b",
+                "matched_span_ids": [
+                  "53024af0d23a07c7",
+                  "9553967c6b829c05"
+                ]
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "trace:d37fb0c6447256d66002a7c229a15f50",
+              "source": "traces",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:57:26.998Z",
+              "available_time": "2026-11-27T01:57:26.998Z",
+              "version": null,
+              "title": "checkout-svc POST /orders 2007ms",
+              "content": "trace d37fb0c6447256d66002a7c229a15f50 root=checkout-svc POST /orders start=2026-11-27T01:57:26.998Z duration=2007ms matched_spans=2",
+              "content_ref": "http://127.0.0.1:3200/api/traces/d37fb0c6447256d66002a7c229a15f50",
+              "attributes": {
+                "trace_id": "d37fb0c6447256d66002a7c229a15f50",
+                "duration_ms": 2007,
+                "matched_spans": 2,
+                "backend": "tempo",
+                "query": "search { resource.service.name = \"checkout-svc\" && status = error }",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:3200/api/traces/d37fb0c6447256d66002a7c229a15f50",
+                "matched_span_ids": [
+                  "76e7b0275e714af1",
+                  "2c8e814cedf9f7d0"
+                ]
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "trace:266ef1587a6564d1486faeab76647e89",
+              "source": "traces",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:57:27.015Z",
+              "available_time": "2026-11-27T01:57:27.015Z",
+              "version": null,
+              "title": "checkout-svc POST /orders 2006ms",
+              "content": "trace 266ef1587a6564d1486faeab76647e89 root=checkout-svc POST /orders start=2026-11-27T01:57:27.015Z duration=2006ms matched_spans=2",
+              "content_ref": "http://127.0.0.1:3200/api/traces/266ef1587a6564d1486faeab76647e89",
+              "attributes": {
+                "trace_id": "266ef1587a6564d1486faeab76647e89",
+                "duration_ms": 2006,
+                "matched_spans": 2,
+                "backend": "tempo",
+                "query": "search { resource.service.name = \"checkout-svc\" && status = error }",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:3200/api/traces/266ef1587a6564d1486faeab76647e89",
+                "matched_span_ids": [
+                  "3eca6069267a5c20",
+                  "792f3fee3ad920a6"
+                ]
+              },
+              "truncated": false,
+              "fixture": false
+            },
+            {
+              "evidence_id": "trace:8e857689c3d407f2593a090e3882ef15",
+              "source": "traces",
+              "service": "checkout-svc",
+              "event_time": "2026-11-27T01:57:27.200Z",
+              "available_time": "2026-11-27T01:57:27.200Z",
+              "version": null,
+              "title": "checkout-svc POST /orders 2008ms",
+              "content": "trace 8e857689c3d407f2593a090e3882ef15 root=checkout-svc POST /orders start=2026-11-27T01:57:27.200Z duration=2008ms matched_spans=2",
+              "content_ref": "http://127.0.0.1:3200/api/traces/8e857689c3d407f2593a090e3882ef15",
+              "attributes": {
+                "trace_id": "8e857689c3d407f2593a090e3882ef15",
+                "duration_ms": 2008,
+                "matched_spans": 2,
+                "backend": "tempo",
+                "query": "search { resource.service.name = \"checkout-svc\" && status = error }",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:3200/api/traces/8e857689c3d407f2593a090e3882ef15",
+                "matched_span_ids": [
+                  "48f4604f46a2615d",
+                  "24f86d271e85473b"
+                ]
+              },
+              "truncated": false,
+              "fixture": false
+            }
+          ],
+          "total_matches": 110,
+          "truncated": true,
+          "error": null,
+          "elapsed_ms": 108.38460002560169,
+          "is_retry": false
+        }
+      ],
+      "invalid_citations": [],
+      "normalized_citations": [],
+      "duplicate_calls": [],
+      "citation_audit": [
+        {
+          "where": "h1.supporting",
+          "raw": "metric:61947a91b1",
+          "resolved": "metric:61947a91b1",
+          "method": "exact"
+        },
+        {
+          "where": "h2.supporting",
+          "raw": "metric:62245f1f58",
+          "resolved": "metric:62245f1f58",
+          "method": "exact"
+        },
+        {
+          "where": "h3.supporting",
+          "raw": "metric:62245f1f58",
+          "resolved": "metric:62245f1f58",
+          "method": "exact"
+        }
+      ],
+      "orchestration_rules": [
+        "causal gate roles: {'change_based': False, 'change': [], 'mechanism': [], 'effect': [], 'timing': 'n/a'}",
+        "diagnosis gate: h2: mechanism not stated: 'payment-svc timeout' names a symptom or a change, not how the fault produces the symptom"
+      ],
+      "context": {
+        "num_ctx": 8192,
+        "num_predict": 900,
+        "fixed_tokens": 1450,
+        "fixed_part_cut": false,
+        "notebook_budget": 5692,
+        "notebook_tokens": 5504,
+        "records_retrieved": 36,
+        "records_full": 29,
+        "records_one_line": 7,
+        "records_omitted": 0,
+        "prompt_tokens_est": 6925,
+        "prompt_tokens_actual": 6920,
+        "unchecked_sources_shown": null,
+        "attempts": 1,
+        "prompt_truncated_by_server": false
+      },
+      "stop_decision": "continue",
+      "stop_reason": "diagnosis refused: h2: mechanism not stated: 'payment-svc timeout' names a symptom or a change, not how the fault produces the symptom"
+    },
+    {
+      "round": 5,
+      "prompt_tokens": 6892,
+      "completion_tokens": 458,
+      "model_seconds": 29.299217200023122,
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_output": "{\n  \"hypotheses\": [\n    {\n      \"id\": \"h1\",\n      \"component\": \"checkout-svc\",\n      \"mechanism\": \"rate limiting\",\n      \"status\": \"active\",\n      \"confidence\": \"low\",\n      \"supporting\": [\n        \"metric:61947a91b1\"\n      ],\n      \"contradicting\": []\n    },\n    {\n      \"id\": \"h2\",\n      \"component\": \"checkout-svc\",\n      \"mechanism\": \"payment-svc timeout\",\n      \"status\": \"active\",\n      \"confidence\": \"medium\",\n      \"supporting\": [\n        \"metric:62245f1f58\"\n      ],\n      \"contradicting\": []\n    },\n    {\n      \"id\": \"h3\",\n      \"component\": \"checkout-svc\",\n      \"mechanism\": \"payment-svc overload\",\n      \"status\": \"active\",\n      \"confidence\": \"medium\",\n      \"supporting\": [\n        \"metric:62245f1f58\"\n      ],\n      \"contradicting\": []\n    }\n  ],\n  \"tool_calls\": [\n    {\n      \"tool\": \"get_metrics\",\n      \"args\": {\n        \"service\": \"payment-svc\",\n        \"metric\": \"error_rate\",\n        \"start\": \"2026-11-27T01:52:45.556Z\",\n        \"end\": \"2026-11-27T01:57:55.556Z\"\n      }\n    }\n  ],\n  \"decision\": \"diagnose\",\n  \"rationale\": \"The payment-svc error rate metric shows 0 errors, so h2 and h3 (payment-svc timeout or overload) are contradicted by evidence. h1 (rate limiting) is supported by checkout-svc requests_per_s metric showing a steady increase to 3 requests/s, which is below the error threshold. The symptom (error rate > 0.1) is likely due to checkout-svc rate limiting as the payment-svc is healthy.\"\n  }",
+      "model_decision": "diagnose",
+      "hypotheses_before": [
+        {
+          "hypothesis_id": "h1",
+          "component": "checkout-svc",
+          "mechanism": "rate limiting",
+          "status": "active",
+          "confidence": "low",
+          "supporting": [
+            "metric:61947a91b1"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h2",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc timeout",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h3",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc overload",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        }
+      ],
+      "hypotheses_after": [
+        {
+          "hypothesis_id": "h1",
+          "component": "checkout-svc",
+          "mechanism": "rate limiting",
+          "status": "active",
+          "confidence": "low",
+          "supporting": [
+            "metric:61947a91b1"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h2",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc timeout",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h3",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc overload",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        }
+      ],
+      "hypothesis_changes": [],
+      "tool_requests": [
+        {
+          "call_id": "r5c1",
+          "round": 5,
+          "tool": "get_metrics",
+          "args": {
+            "service": "payment-svc",
+            "metric": "error_rate",
+            "start": "2026-11-27T01:52:45.556Z",
+            "end": "2026-11-27T01:57:55.556Z"
+          }
+        }
+      ],
+      "tool_results": [
+        {
+          "call_id": "r5c1",
+          "tool": "get_metrics",
+          "status": "ok",
+          "records": [
+            {
+              "evidence_id": "metric:a28d52cf9e",
+              "source": "metrics",
+              "service": "payment-svc",
+              "event_time": "2026-11-27T01:52:45.556Z",
+              "available_time": "2026-11-27T01:57:55.556Z",
+              "version": null,
+              "title": "payment-svc error_rate",
+              "content": "payment-svc error_rate (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=0 max=0 last=0\n01:52:45 0; 01:52:50 0; 01:52:55 0; 01:53:00 0; 01:53:05 0; 01:53:10 0; 01:53:15 0; 01:53:20 0; 01:53:25 0; 01:53:30 0; 01:53:35 0; 01:53:40 0; 01:53:45 0; 01:53:50 0; 01:53:55 0; 01:54:00 0; 01:54:05 0; 01:54:10 0; 01:54:15 0; 01:54:20 0; 01:54:25 0; 01:54:30 0; 01:54:35 0; 01:54:40 0; 01:54:45 0; 01:54:50 0; 01:54:55 0; 01:55:00 0; 01:55:05 0; 01:55:10 0; 01:55:15 0; 01:55:20 0; 01:55:25 0; 01:55:30 0; 01:55:35 0; 01:55:40 0; 01:55:45 0; 01:55:50 0; 01:55:55 0; 01:56:00 0; 01:56:05 0; 01:56:10 0; 01:56:15 0; 01:56:20 0; 01:56:25 0; 01:56:30 0; 01:56:35 0; 01:56:40 0; 01:56:45 0; 01:56:50 0; 01:56:55 0; 01:57:00 0; 01:57:05 0; 01:57:10 0; 01:57:15 0; 01:57:20 0; 01:57:25 0; 01:57:30 0; 01:57:35 0; 01:57:40 0; 01:57:45 0; 01:57:50 0; 01:57:55 0",
+              "content_ref": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22payment-svc%22%7D&g0.tab=0",
+              "attributes": {
+                "metric": "error_rate",
+                "points": 63,
+                "min": 0.0,
+                "max": 0.0,
+                "last": 0.0,
+                "backend": "prometheus",
+                "query": "query_range error_rate{job=\"payment-svc\"} step=5s",
+                "mode": "live",
+                "source_url": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22payment-svc%22%7D&g0.tab=0"
+              },
+              "truncated": false,
+              "fixture": false
+            }
+          ],
+          "total_matches": 1,
+          "truncated": false,
+          "error": null,
+          "elapsed_ms": 29.49720004107803,
+          "is_retry": false
+        }
+      ],
+      "invalid_citations": [],
+      "normalized_citations": [],
+      "duplicate_calls": [],
+      "citation_audit": [
+        {
+          "where": "h1.supporting",
+          "raw": "metric:61947a91b1",
+          "resolved": "metric:61947a91b1",
+          "method": "exact"
+        },
+        {
+          "where": "h2.supporting",
+          "raw": "metric:62245f1f58",
+          "resolved": "metric:62245f1f58",
+          "method": "exact"
+        },
+        {
+          "where": "h3.supporting",
+          "raw": "metric:62245f1f58",
+          "resolved": "metric:62245f1f58",
+          "method": "exact"
+        }
+      ],
+      "orchestration_rules": [
+        "causal gate roles: {'change_based': False, 'change': [], 'mechanism': [], 'effect': [], 'timing': 'n/a'}",
+        "diagnosis gate: h2: mechanism not stated: 'payment-svc timeout' names a symptom or a change, not how the fault produces the symptom"
+      ],
+      "context": {
+        "num_ctx": 8192,
+        "num_predict": 900,
+        "fixed_tokens": 1459,
+        "fixed_part_cut": false,
+        "notebook_budget": 5683,
+        "notebook_tokens": 5467,
+        "records_retrieved": 45,
+        "records_full": 12,
+        "records_one_line": 33,
+        "records_omitted": 0,
+        "prompt_tokens_est": 6897,
+        "prompt_tokens_actual": 6892,
+        "unchecked_sources_shown": null,
+        "attempts": 1,
+        "prompt_truncated_by_server": false
+      },
+      "stop_decision": "continue",
+      "stop_reason": "diagnosis refused: h2: mechanism not stated: 'payment-svc timeout' names a symptom or a change, not how the fault produces the symptom"
+    },
+    {
+      "round": 6,
+      "prompt_tokens": 5721,
+      "completion_tokens": 414,
+      "model_seconds": 29.339612299925648,
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_output": "{\n  \"hypotheses\": [\n    {\n      \"id\": \"h1\",\n      \"component\": \"checkout-svc\",\n      \"mechanism\": \"rate limiting\",\n      \"status\": \"active\",\n      \"confidence\": \"low\",\n      \"supporting\": [\n        \"metric:61947a91b1\"\n      ],\n      \"contradicting\": []\n    },\n    {\n      \"id\": \"h2\",\n      \"component\": \"checkout-svc\",\n      \"mechanism\": \"payment-svc timeout\",\n      \"status\": \"active\",\n      \"confidence\": \"medium\",\n      \"supporting\": [\n        \"metric:62245f1f58\"\n      ],\n      \"contradicting\": []\n    },\n    {\n      \"id\": \"h3\",\n      \"component\": \"checkout-svc\",\n      \"mechanism\": \"payment-svc overload\",\n      \"status\": \"active\",\n      \"confidence\": \"medium\",\n      \"supporting\": [\n        \"metric:62245f1f58\"\n      ],\n      \"contradicting\": []\n    }\n  ],\n  \"tool_calls\": [\n    {\n      \"tool\": \"get_metrics\",\n      \"args\": {\n        \"service\": \"payment-svc\",\n        \"metric\": \"error_rate\",\n        \"start\": \"2026-11-27T01:52:45.556Z\",\n        \"end\": \"2026-11-27T01:57:55.556Z\"\n      }\n    }\n  ],\n  \"decision\": \"diagnose\",\n  \"rationale\": \"The payment-svc error_rate metric shows 0 for the entire period, so h2 and h3 (payment-svc timeout or overload) are contradicted by evidence. h1 (rate limiting) remains with low confidence as the only plausible cause.\"\n}",
+      "model_decision": "diagnose",
+      "hypotheses_before": [
+        {
+          "hypothesis_id": "h1",
+          "component": "checkout-svc",
+          "mechanism": "rate limiting",
+          "status": "active",
+          "confidence": "low",
+          "supporting": [
+            "metric:61947a91b1"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h2",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc timeout",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h3",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc overload",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        }
+      ],
+      "hypotheses_after": [
+        {
+          "hypothesis_id": "h1",
+          "component": "checkout-svc",
+          "mechanism": "rate limiting",
+          "status": "active",
+          "confidence": "low",
+          "supporting": [
+            "metric:61947a91b1"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h2",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc timeout",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        },
+        {
+          "hypothesis_id": "h3",
+          "component": "checkout-svc",
+          "mechanism": "payment-svc overload",
+          "status": "active",
+          "confidence": "medium",
+          "supporting": [
+            "metric:62245f1f58"
+          ],
+          "contradicting": [],
+          "note": ""
+        }
+      ],
+      "hypothesis_changes": [],
+      "tool_requests": [
+        {
+          "call_id": "r6c1",
+          "round": 6,
+          "tool": "get_metrics",
+          "args": {
+            "service": "payment-svc",
+            "metric": "error_rate",
+            "start": "2026-11-27T01:52:45.556Z",
+            "end": "2026-11-27T01:57:55.556Z"
+          }
+        }
+      ],
+      "tool_results": [
+        {
+          "call_id": "r6c1",
+          "tool": "get_metrics",
+          "status": "invalid_args",
+          "records": [],
+          "total_matches": null,
+          "truncated": false,
+          "error": "identical to r5c1; refused without using budget. Use different arguments or another tool.",
+          "elapsed_ms": 0.0,
+          "is_retry": false
+        }
+      ],
+      "invalid_citations": [],
+      "normalized_citations": [],
+      "duplicate_calls": [],
+      "citation_audit": [
+        {
+          "where": "h1.supporting",
+          "raw": "metric:61947a91b1",
+          "resolved": "metric:61947a91b1",
+          "method": "exact"
+        },
+        {
+          "where": "h2.supporting",
+          "raw": "metric:62245f1f58",
+          "resolved": "metric:62245f1f58",
+          "method": "exact"
+        },
+        {
+          "where": "h3.supporting",
+          "raw": "metric:62245f1f58",
+          "resolved": "metric:62245f1f58",
+          "method": "exact"
+        }
+      ],
+      "orchestration_rules": [
+        "repeat refused: r6c1 == r5c1",
+        "causal gate roles: {'change_based': False, 'change': [], 'mechanism': [], 'effect': [], 'timing': 'n/a'}",
+        "diagnosis gate: h2: mechanism not stated: 'payment-svc timeout' names a symptom or a change, not how the fault produces the symptom"
+      ],
+      "context": {
+        "num_ctx": 8192,
+        "num_predict": 900,
+        "fixed_tokens": 1428,
+        "fixed_part_cut": false,
+        "notebook_budget": 5714,
+        "notebook_tokens": 4328,
+        "records_retrieved": 46,
+        "records_full": 3,
+        "records_one_line": 43,
+        "records_omitted": 0,
+        "prompt_tokens_est": 5726,
+        "prompt_tokens_actual": 5721,
+        "unchecked_sources_shown": null,
+        "attempts": 1,
+        "prompt_truncated_by_server": false
+      },
+      "stop_decision": "stop_rounds",
+      "stop_reason": "limit reached after 6 rounds and 8 tool calls"
+    }
+  ],
+  "evidence_seen": [
+    {
+      "evidence_id": "metric:a995582eec",
+      "source": "metrics",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:52:45.556Z",
+      "available_time": "2026-11-27T01:57:55.556Z",
+      "version": null,
+      "title": "checkout-svc error_rate",
+      "content": "checkout-svc error_rate (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=0 max=1 last=1\n01:52:45 0; 01:52:50 0; 01:52:55 0; 01:53:00 0; 01:53:05 0; 01:53:10 0; 01:53:15 0; 01:53:20 0; 01:53:25 0; 01:53:30 0; 01:53:35 0; 01:53:40 0; 01:53:45 0; 01:53:50 0; 01:53:55 0; 01:54:00 0; 01:54:05 0; 01:54:10 0; 01:54:15 0; 01:54:20 0; 01:54:25 0; 01:54:30 0; 01:54:35 0; 01:54:40 0; 01:54:45 0; 01:54:50 0; 01:54:55 0; 01:55:00 0; 01:55:05 0; 01:55:10 0; 01:55:15 0; 01:55:20 0; 01:55:25 0; 01:55:30 0; 01:55:35 0; 01:55:40 0; 01:55:45 0; 01:55:50 0; 01:55:55 0; 01:56:00 0; 01:56:05 0; 01:56:10 0; 01:56:15 0; 01:56:20 0; 01:56:25 0; 01:56:30 0; 01:56:35 0; 01:56:40 0; 01:56:45 0; 01:56:50 0; 01:56:55 0; 01:57:00 0; 01:57:05 0; 01:57:10 0; 01:57:15 0; 01:57:20 0; 01:57:25 0; 01:57:30 0; 01:57:35 1; 01:57:40 1; 01:57:45 1; 01:57:50 1; 01:57:55 1",
+      "content_ref": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0",
+      "attributes": {
+        "metric": "error_rate",
+        "points": 63,
+        "min": 0.0,
+        "max": 1.0,
+        "last": 1.0,
+        "backend": "prometheus",
+        "query": "query_range error_rate{job=\"checkout-svc\"} step=5s",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "metric:2c75daf62b",
+      "source": "metrics",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:52:45.556Z",
+      "available_time": "2026-11-27T01:57:55.556Z",
+      "version": null,
+      "title": "checkout-svc inflight_requests",
+      "content": "checkout-svc inflight_requests (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=0 max=8 last=8\n01:52:45 1; 01:52:50 0; 01:52:55 0; 01:53:00 0; 01:53:05 0; 01:53:10 0; 01:53:15 0; 01:53:20 0; 01:53:25 2; 01:53:30 0; 01:53:35 0; 01:53:40 1; 01:53:45 0; 01:53:50 1; 01:53:55 0; 01:54:00 0; 01:54:05 1; 01:54:10 0; 01:54:15 1; 01:54:20 0; 01:54:25 0; 01:54:30 0; 01:54:35 0; 01:54:40 0; 01:54:45 0; 01:54:50 0; 01:54:55 0; 01:55:00 0; 01:55:05 0; 01:55:10 3; 01:55:15 0; 01:55:20 0; 01:55:25 0; 01:55:30 0; 01:55:35 0; 01:55:40 0; 01:55:45 0; 01:55:50 0; 01:55:55 0; 01:56:00 1; 01:56:05 0; 01:56:10 0; 01:56:15 0; 01:56:20 0; 01:56:25 2; 01:56:30 0; 01:56:35 0; 01:56:40 0; 01:56:45 0; 01:56:50 0; 01:56:55 0; 01:57:00 0; 01:57:05 0; 01:57:10 1; 01:57:15 0; 01:57:20 0; 01:57:25 1; 01:57:30 0; 01:57:35 7; 01:57:40 6; 01:57:45 5; 01:57:50 6; 01:57:55 8",
+      "content_ref": "http://127.0.0.1:9090/graph?g0.expr=inflight_requests%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0",
+      "attributes": {
+        "metric": "inflight_requests",
+        "points": 63,
+        "min": 0.0,
+        "max": 8.0,
+        "last": 8.0,
+        "backend": "prometheus",
+        "query": "query_range inflight_requests{job=\"checkout-svc\"} step=5s",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:9090/graph?g0.expr=inflight_requests%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "metric:606b2c6fb1",
+      "source": "metrics",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:52:45.556Z",
+      "available_time": "2026-11-27T01:57:55.556Z",
+      "version": null,
+      "title": "checkout-svc latency_p50_ms",
+      "content": "checkout-svc latency_p50_ms (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=35.57 max=2011.98 last=2009.9\n01:52:45 46.43; 01:52:50 46.59; 01:52:55 37.37; 01:53:00 36.44; 01:53:05 50.09; 01:53:10 43.57; 01:53:15 38.37; 01:53:20 41.26; 01:53:25 40.18; 01:53:30 52.73; 01:53:35 47.93; 01:53:40 42.5; 01:53:45 55.57; 01:53:50 59.55; 01:53:55 49.6; 01:54:00 40.06; 01:54:05 52.66; 01:54:10 50.11; 01:54:15 49.98; 01:54:20 52.69; 01:54:25 44.84; 01:54:30 42.88; 01:54:35 56.55; 01:54:40 50.29; 01:54:45 45.44; 01:54:50 43.23; 01:54:55 42.32; 01:55:00 35.57; 01:55:05 41.72; 01:55:10 43.81; 01:55:15 53.73; 01:55:20 53.73; 01:55:25 43.13; 01:55:30 52.37; 01:55:35 54.97; 01:55:40 43.13; 01:55:45 53.17; 01:55:50 52.14; 01:55:55 56.63; 01:56:00 50.33; 01:56:05 56.8; 01:56:10 48.99; 01:56:15 39.83; 01:56:20 52.1; 01:56:25 51.68; 01:56:30 52.73; 01:56:35 43.04; 01:56:40 47.61; 01:56:45 52.43; 01:56:50 51.84; 01:56:55 51.57; 01:57:00 64.31; 01:57:05 36.85; 01:57:10 55.29; 01:57:15 43.4; 01:57:20 48.78; 01:57:25 43.22; 01:57:30 39.73; 01:57:35 2007.13; 01:57:40 2011.01; 01:57:45 2011.98; 01:57:50 2008.89; 01:57:55 2009.9",
+      "content_ref": "http://127.0.0.1:9090/graph?g0.expr=latency_p50_ms%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0",
+      "attributes": {
+        "metric": "latency_p50_ms",
+        "points": 63,
+        "min": 35.57,
+        "max": 2011.98,
+        "last": 2009.9,
+        "backend": "prometheus",
+        "query": "query_range latency_p50_ms{job=\"checkout-svc\"} step=5s",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:9090/graph?g0.expr=latency_p50_ms%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "metric:be258df804",
+      "source": "metrics",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:52:45.556Z",
+      "available_time": "2026-11-27T01:57:55.556Z",
+      "version": null,
+      "title": "checkout-svc latency_p95_ms",
+      "content": "checkout-svc latency_p95_ms (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=50.99 max=2120.26 last=2012.75\n01:52:45 65.73; 01:52:50 460.16; 01:52:55 286.08; 01:53:00 58.17; 01:53:05 64.65; 01:53:10 407.07; 01:53:15 437.5; 01:53:20 327.14; 01:53:25 437.34; 01:53:30 448.19; 01:53:35 588.46; 01:53:40 626.37; 01:53:45 631.48; 01:53:50 696.45; 01:53:55 614.33; 01:54:00 609.44; 01:54:05 692.81; 01:54:10 703.86; 01:54:15 509.15; 01:54:20 571.29; 01:54:25 698.7; 01:54:30 60.21; 01:54:35 604.7; 01:54:40 523.83; 01:54:45 55.91; 01:54:50 366.94; 01:54:55 674.81; 01:55:00 67.58; 01:55:05 52.81; 01:55:10 68.67; 01:55:15 552.4; 01:55:20 552.4; 01:55:25 296.56; 01:55:30 431.32; 01:55:35 313.05; 01:55:40 432.33; 01:55:45 280.08; 01:55:50 696.8; 01:55:55 602.62; 01:56:00 670.64; 01:56:05 682.51; 01:56:10 572.26; 01:56:15 66.53; 01:56:20 522.01; 01:56:25 69.02; 01:56:30 691.04; 01:56:35 508.55; 01:56:40 66.64; 01:56:45 341.41; 01:56:50 290.94; 01:56:55 697.73; 01:57:00 711.99; 01:57:05 69.41; 01:57:10 694.44; 01:57:15 623.45; 01:57:20 50.99; 01:57:25 587.12; 01:57:30 599.84; 01:57:35 2120.26; 01:57:40 2016.33; 01:57:45 2015.19; 01:57:50 2015.75; 01:57:55 2012.75",
+      "content_ref": "http://127.0.0.1:9090/graph?g0.expr=latency_p95_ms%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0",
+      "attributes": {
+        "metric": "latency_p95_ms",
+        "points": 63,
+        "min": 50.99,
+        "max": 2120.26,
+        "last": 2012.75,
+        "backend": "prometheus",
+        "query": "query_range latency_p95_ms{job=\"checkout-svc\"} step=5s",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:9090/graph?g0.expr=latency_p95_ms%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "metric:61947a91b1",
+      "source": "metrics",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:52:45.556Z",
+      "available_time": "2026-11-27T01:57:55.556Z",
+      "version": null,
+      "title": "checkout-svc requests_per_s",
+      "content": "checkout-svc requests_per_s (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=1 max=5 last=3\n01:52:45 4; 01:52:50 4.4; 01:52:55 1.2; 01:53:00 1.6; 01:53:05 1.8; 01:53:10 2; 01:53:15 2.6; 01:53:20 2.6; 01:53:25 1.2; 01:53:30 2.4; 01:53:35 2.8; 01:53:40 2.2; 01:53:45 4.2; 01:53:50 2.8; 01:53:55 2.6; 01:54:00 3.8; 01:54:05 4; 01:54:10 3.6; 01:54:15 3.4; 01:54:20 2.2; 01:54:25 2.4; 01:54:30 4.2; 01:54:35 3.6; 01:54:40 2; 01:54:45 2.2; 01:54:50 2.2; 01:54:55 3.4; 01:55:00 3.2; 01:55:05 2.4; 01:55:10 3.8; 01:55:15 4.6; 01:55:20 4.6; 01:55:25 4; 01:55:30 3; 01:55:35 3.6; 01:55:40 2; 01:55:45 2.6; 01:55:50 2.4; 01:55:55 3.8; 01:56:00 3.8; 01:56:05 2.8; 01:56:10 5; 01:56:15 3.6; 01:56:20 3.8; 01:56:25 2.2; 01:56:30 3.8; 01:56:35 3.4; 01:56:40 2.2; 01:56:45 2.2; 01:56:50 2.6; 01:56:55 3.2; 01:57:00 3.4; 01:57:05 1.4; 01:57:10 2.4; 01:57:15 3.2; 01:57:20 1; 01:57:25 3; 01:57:30 3.2; 01:57:35 2.2; 01:57:40 3.4; 01:57:45 3.4; 01:57:50 3.4; 01:57:55 3",
+      "content_ref": "http://127.0.0.1:9090/graph?g0.expr=requests_per_s%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0",
+      "attributes": {
+        "metric": "requests_per_s",
+        "points": 63,
+        "min": 1.0,
+        "max": 5.0,
+        "last": 3.0,
+        "backend": "prometheus",
+        "query": "query_range requests_per_s{job=\"checkout-svc\"} step=5s",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:9090/graph?g0.expr=requests_per_s%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "metric:62245f1f58",
+      "source": "metrics",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:52:45.556Z",
+      "available_time": "2026-11-27T01:57:55.556Z",
+      "version": null,
+      "title": "checkout-svc upstream_attempts_per_s",
+      "content": "checkout-svc upstream_attempts_per_s (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=1 max=5 last=3.4\n01:52:45 4.2; 01:52:50 4.2; 01:52:55 1.2; 01:53:00 1.6; 01:53:05 1.8; 01:53:10 2; 01:53:15 2.6; 01:53:20 2.6; 01:53:25 1.6; 01:53:30 2; 01:53:35 2.8; 01:53:40 2.4; 01:53:45 4; 01:53:50 3; 01:53:55 2.4; 01:54:00 3.8; 01:54:05 4.2; 01:54:10 3.4; 01:54:15 3.6; 01:54:20 2; 01:54:25 2.4; 01:54:30 4.2; 01:54:35 3.6; 01:54:40 2; 01:54:45 2.2; 01:54:50 2.2; 01:54:55 3.4; 01:55:00 3.2; 01:55:05 2.4; 01:55:10 4.4; 01:55:15 4; 01:55:20 4; 01:55:25 4; 01:55:30 3; 01:55:35 3.6; 01:55:40 2; 01:55:45 2.6; 01:55:50 2.4; 01:55:55 3.8; 01:56:00 4; 01:56:05 2.6; 01:56:10 5; 01:56:15 3.6; 01:56:20 3.8; 01:56:25 2.6; 01:56:30 3.4; 01:56:35 3.4; 01:56:40 2.2; 01:56:45 2.2; 01:56:50 2.6; 01:56:55 3.2; 01:57:00 3.4; 01:57:05 1.4; 01:57:10 2.6; 01:57:15 3; 01:57:20 1; 01:57:25 3.2; 01:57:30 3; 01:57:35 3.8; 01:57:40 3.2; 01:57:45 3.2; 01:57:50 3.6; 01:57:55 3.4",
+      "content_ref": "http://127.0.0.1:9090/graph?g0.expr=upstream_attempts_per_s%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0",
+      "attributes": {
+        "metric": "upstream_attempts_per_s",
+        "points": 63,
+        "min": 1.0,
+        "max": 5.0,
+        "last": 3.4,
+        "backend": "prometheus",
+        "query": "query_range upstream_attempts_per_s{job=\"checkout-svc\"} step=5s",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:9090/graph?g0.expr=upstream_attempts_per_s%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "metric:f1a448737d",
+      "source": "metrics",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:52:45.556Z",
+      "available_time": "2026-11-27T01:57:55.556Z",
+      "version": null,
+      "title": "checkout-svc upstream_errors_per_s",
+      "content": "checkout-svc upstream_errors_per_s (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=0 max=3.4 last=3\n01:52:45 0; 01:52:50 0; 01:52:55 0; 01:53:00 0; 01:53:05 0; 01:53:10 0; 01:53:15 0; 01:53:20 0; 01:53:25 0; 01:53:30 0; 01:53:35 0; 01:53:40 0; 01:53:45 0; 01:53:50 0; 01:53:55 0; 01:54:00 0; 01:54:05 0; 01:54:10 0; 01:54:15 0; 01:54:20 0; 01:54:25 0; 01:54:30 0; 01:54:35 0; 01:54:40 0; 01:54:45 0; 01:54:50 0; 01:54:55 0; 01:55:00 0; 01:55:05 0; 01:55:10 0; 01:55:15 0; 01:55:20 0; 01:55:25 0; 01:55:30 0; 01:55:35 0; 01:55:40 0; 01:55:45 0; 01:55:50 0; 01:55:55 0; 01:56:00 0; 01:56:05 0; 01:56:10 0; 01:56:15 0; 01:56:20 0; 01:56:25 0; 01:56:30 0; 01:56:35 0; 01:56:40 0; 01:56:45 0; 01:56:50 0; 01:56:55 0; 01:57:00 0; 01:57:05 0; 01:57:10 0; 01:57:15 0; 01:57:20 0; 01:57:25 0; 01:57:30 0; 01:57:35 2.4; 01:57:40 3.4; 01:57:45 3.4; 01:57:50 3.4; 01:57:55 3",
+      "content_ref": "http://127.0.0.1:9090/graph?g0.expr=upstream_errors_per_s%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0",
+      "attributes": {
+        "metric": "upstream_errors_per_s",
+        "points": 63,
+        "min": 0.0,
+        "max": 3.4,
+        "last": 3.0,
+        "backend": "prometheus",
+        "query": "query_range upstream_errors_per_s{job=\"checkout-svc\"} step=5s",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:9090/graph?g0.expr=upstream_errors_per_s%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "metric:62e18e5364",
+      "source": "metrics",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:52:45.556Z",
+      "available_time": "2026-11-27T01:57:55.556Z",
+      "version": null,
+      "title": "checkout-svc error_rate",
+      "content": "checkout-svc error_rate (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=0 max=1 last=1\n01:52:45 0; 01:52:50 0; 01:52:55 0; 01:53:00 0; 01:53:05 0; 01:53:10 0; 01:53:15 0; 01:53:20 0; 01:53:25 0; 01:53:30 0; 01:53:35 0; 01:53:40 0; 01:53:45 0; 01:53:50 0; 01:53:55 0; 01:54:00 0; 01:54:05 0; 01:54:10 0; 01:54:15 0; 01:54:20 0; 01:54:25 0; 01:54:30 0; 01:54:35 0; 01:54:40 0; 01:54:45 0; 01:54:50 0; 01:54:55 0; 01:55:00 0; 01:55:05 0; 01:55:10 0; 01:55:15 0; 01:55:20 0; 01:55:25 0; 01:55:30 0; 01:55:35 0; 01:55:40 0; 01:55:45 0; 01:55:50 0; 01:55:55 0; 01:56:00 0; 01:56:05 0; 01:56:10 0; 01:56:15 0; 01:56:20 0; 01:56:25 0; 01:56:30 0; 01:56:35 0; 01:56:40 0; 01:56:45 0; 01:56:50 0; 01:56:55 0; 01:57:00 0; 01:57:05 0; 01:57:10 0; 01:57:15 0; 01:57:20 0; 01:57:25 0; 01:57:30 0; 01:57:35 1; 01:57:40 1; 01:57:45 1; 01:57:50 1; 01:57:55 1",
+      "content_ref": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0",
+      "attributes": {
+        "metric": "error_rate",
+        "points": 63,
+        "min": 0.0,
+        "max": 1.0,
+        "last": 1.0,
+        "backend": "prometheus",
+        "query": "query_range error_rate{job=\"checkout-svc\"} step=5s",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22checkout-svc%22%7D&g0.tab=0"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-808",
+      "source": "deployments",
+      "service": "checkout-svc",
+      "event_time": "2026-11-26T19:25:55.156Z",
+      "available_time": "2026-11-26T19:25:55.710Z",
+      "version": "1.8.2",
+      "title": "deployment of checkout-svc 1.8.2",
+      "content": "2026-11-26T19:25:55.156Z deployment d-808 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-808",
+      "attributes": {
+        "deploy_id": "d-808",
+        "build_id": "b-1215",
+        "commit": "b7ae74f",
+        "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-809",
+      "source": "deployments",
+      "service": "payment-svc",
+      "event_time": "2026-11-26T19:26:08.328Z",
+      "available_time": "2026-11-26T19:26:09.492Z",
+      "version": "2.4.1",
+      "title": "deployment of payment-svc 2.4.1",
+      "content": "2026-11-26T19:26:08.328Z deployment d-809 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-809",
+      "attributes": {
+        "deploy_id": "d-809",
+        "build_id": "b-1214",
+        "commit": "b7ae74f",
+        "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-810",
+      "source": "deployments",
+      "service": "checkout-svc",
+      "event_time": "2026-11-26T19:26:11.601Z",
+      "available_time": "2026-11-26T19:26:12.152Z",
+      "version": "1.8.2",
+      "title": "deployment of checkout-svc 1.8.2",
+      "content": "2026-11-26T19:26:11.601Z deployment d-810 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-810",
+      "attributes": {
+        "deploy_id": "d-810",
+        "build_id": "b-1215",
+        "commit": "b7ae74f",
+        "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-811",
+      "source": "deployments",
+      "service": "checkout-svc",
+      "event_time": "2026-11-26T19:31:44.307Z",
+      "available_time": "2026-11-26T19:31:44.881Z",
+      "version": "1.9.0",
+      "title": "deployment of checkout-svc 1.9.0",
+      "content": "2026-11-26T19:31:44.307Z deployment d-811 of checkout-svc version 1.9.0 to demo-local build=b-1278 commit=04a9433 artifact_digest=sha256:79f5cffdd02fce227a836d78fd59d2b7ba366ee5a445e4e06aaae5ca91c56793 by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-811",
+      "attributes": {
+        "deploy_id": "d-811",
+        "build_id": "b-1278",
+        "commit": "04a9433",
+        "commit_full": "04a9433f72dc6d965720e74c78086731791ecf20",
+        "artifact_digest": "sha256:79f5cffdd02fce227a836d78fd59d2b7ba366ee5a445e4e06aaae5ca91c56793",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-812",
+      "source": "deployments",
+      "service": "payment-svc",
+      "event_time": "2026-11-26T19:38:30.531Z",
+      "available_time": "2026-11-26T19:38:31.705Z",
+      "version": "2.4.1",
+      "title": "deployment of payment-svc 2.4.1",
+      "content": "2026-11-26T19:38:30.531Z deployment d-812 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-812",
+      "attributes": {
+        "deploy_id": "d-812",
+        "build_id": "b-1214",
+        "commit": "b7ae74f",
+        "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-813",
+      "source": "deployments",
+      "service": "checkout-svc",
+      "event_time": "2026-11-26T19:38:33.807Z",
+      "available_time": "2026-11-26T19:38:34.348Z",
+      "version": "1.8.2",
+      "title": "deployment of checkout-svc 1.8.2",
+      "content": "2026-11-26T19:38:33.807Z deployment d-813 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-813",
+      "attributes": {
+        "deploy_id": "d-813",
+        "build_id": "b-1215",
+        "commit": "b7ae74f",
+        "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-814",
+      "source": "deployments",
+      "service": "payment-svc",
+      "event_time": "2026-11-26T20:43:39.777Z",
+      "available_time": "2026-11-26T20:43:41.565Z",
+      "version": "2.4.1",
+      "title": "deployment of payment-svc 2.4.1",
+      "content": "2026-11-26T20:43:39.777Z deployment d-814 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-814",
+      "attributes": {
+        "deploy_id": "d-814",
+        "build_id": "b-1214",
+        "commit": "b7ae74f",
+        "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-815",
+      "source": "deployments",
+      "service": "checkout-svc",
+      "event_time": "2026-11-26T20:43:43.671Z",
+      "available_time": "2026-11-26T20:43:44.237Z",
+      "version": "1.8.2",
+      "title": "deployment of checkout-svc 1.8.2",
+      "content": "2026-11-26T20:43:43.671Z deployment d-815 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-815",
+      "attributes": {
+        "deploy_id": "d-815",
+        "build_id": "b-1215",
+        "commit": "b7ae74f",
+        "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-816",
+      "source": "deployments",
+      "service": "payment-svc",
+      "event_time": "2026-11-26T20:43:57.650Z",
+      "available_time": "2026-11-26T20:43:58.840Z",
+      "version": "2.4.1",
+      "title": "deployment of payment-svc 2.4.1",
+      "content": "2026-11-26T20:43:57.650Z deployment d-816 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-816",
+      "attributes": {
+        "deploy_id": "d-816",
+        "build_id": "b-1214",
+        "commit": "b7ae74f",
+        "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-817",
+      "source": "deployments",
+      "service": "checkout-svc",
+      "event_time": "2026-11-26T20:44:00.972Z",
+      "available_time": "2026-11-26T20:44:01.535Z",
+      "version": "1.8.2",
+      "title": "deployment of checkout-svc 1.8.2",
+      "content": "2026-11-26T20:44:00.972Z deployment d-817 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-817",
+      "attributes": {
+        "deploy_id": "d-817",
+        "build_id": "b-1215",
+        "commit": "b7ae74f",
+        "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-818",
+      "source": "deployments",
+      "service": "checkout-svc",
+      "event_time": "2026-11-26T20:49:33.738Z",
+      "available_time": "2026-11-26T20:49:34.286Z",
+      "version": "1.9.0",
+      "title": "deployment of checkout-svc 1.9.0",
+      "content": "2026-11-26T20:49:33.738Z deployment d-818 of checkout-svc version 1.9.0 to demo-local build=b-1279 commit=f7fddbc artifact_digest=sha256:ce395aa8fe1130c22df7e6cc433e76bd50a030eba1128b09030420d92ea95eb1 by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-818",
+      "attributes": {
+        "deploy_id": "d-818",
+        "build_id": "b-1279",
+        "commit": "f7fddbc",
+        "commit_full": "f7fddbc066dc19bd09ef0d41bfbabe4d87211815",
+        "artifact_digest": "sha256:ce395aa8fe1130c22df7e6cc433e76bd50a030eba1128b09030420d92ea95eb1",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-819",
+      "source": "deployments",
+      "service": "payment-svc",
+      "event_time": "2026-11-26T21:08:44.689Z",
+      "available_time": "2026-11-26T21:08:45.910Z",
+      "version": "2.4.1",
+      "title": "deployment of payment-svc 2.4.1",
+      "content": "2026-11-26T21:08:44.689Z deployment d-819 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-819",
+      "attributes": {
+        "deploy_id": "d-819",
+        "build_id": "b-1214",
+        "commit": "b7ae74f",
+        "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-820",
+      "source": "deployments",
+      "service": "checkout-svc",
+      "event_time": "2026-11-26T21:08:48.029Z",
+      "available_time": "2026-11-26T21:08:48.584Z",
+      "version": "1.8.2",
+      "title": "deployment of checkout-svc 1.8.2",
+      "content": "2026-11-26T21:08:48.029Z deployment d-820 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-820",
+      "attributes": {
+        "deploy_id": "d-820",
+        "build_id": "b-1215",
+        "commit": "b7ae74f",
+        "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-821",
+      "source": "deployments",
+      "service": "payment-svc",
+      "event_time": "2026-11-26T22:08:06.666Z",
+      "available_time": "2026-11-26T22:08:07.880Z",
+      "version": "2.4.1",
+      "title": "deployment of payment-svc 2.4.1",
+      "content": "2026-11-26T22:08:06.666Z deployment d-821 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-821",
+      "attributes": {
+        "deploy_id": "d-821",
+        "build_id": "b-1214",
+        "commit": "b7ae74f",
+        "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-822",
+      "source": "deployments",
+      "service": "checkout-svc",
+      "event_time": "2026-11-26T22:08:10.004Z",
+      "available_time": "2026-11-26T22:08:10.562Z",
+      "version": "1.8.2",
+      "title": "deployment of checkout-svc 1.8.2",
+      "content": "2026-11-26T22:08:10.004Z deployment d-822 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-822",
+      "attributes": {
+        "deploy_id": "d-822",
+        "build_id": "b-1215",
+        "commit": "b7ae74f",
+        "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-823",
+      "source": "deployments",
+      "service": "payment-svc",
+      "event_time": "2026-11-27T01:41:36.459Z",
+      "available_time": "2026-11-27T01:41:37.752Z",
+      "version": "2.4.1",
+      "title": "deployment of payment-svc 2.4.1",
+      "content": "2026-11-27T01:41:36.459Z deployment d-823 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-823",
+      "attributes": {
+        "deploy_id": "d-823",
+        "build_id": "b-1214",
+        "commit": "b7ae74f",
+        "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-824",
+      "source": "deployments",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:41:39.937Z",
+      "available_time": "2026-11-27T01:41:40.489Z",
+      "version": "1.8.2",
+      "title": "deployment of checkout-svc 1.8.2",
+      "content": "2026-11-27T01:41:39.937Z deployment d-824 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-824",
+      "attributes": {
+        "deploy_id": "d-824",
+        "build_id": "b-1215",
+        "commit": "b7ae74f",
+        "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-825",
+      "source": "deployments",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:47:12.704Z",
+      "available_time": "2026-11-27T01:47:13.250Z",
+      "version": "1.9.0",
+      "title": "deployment of checkout-svc 1.9.0",
+      "content": "2026-11-27T01:47:12.704Z deployment d-825 of checkout-svc version 1.9.0 to demo-local build=b-1280 commit=9e2b223 artifact_digest=sha256:e51f018e2de95d5b78de395a04fd17bc326c292d6d13f2d40ecc24e29c29c424 by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-825",
+      "attributes": {
+        "deploy_id": "d-825",
+        "build_id": "b-1280",
+        "commit": "9e2b223",
+        "commit_full": "9e2b2236d639048c6a5348d24783c8bda409b3b1",
+        "artifact_digest": "sha256:e51f018e2de95d5b78de395a04fd17bc326c292d6d13f2d40ecc24e29c29c424",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-826",
+      "source": "deployments",
+      "service": "payment-svc",
+      "event_time": "2026-11-27T01:51:51.650Z",
+      "available_time": "2026-11-27T01:51:52.842Z",
+      "version": "2.4.1",
+      "title": "deployment of payment-svc 2.4.1",
+      "content": "2026-11-27T01:51:51.650Z deployment d-826 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-826",
+      "attributes": {
+        "deploy_id": "d-826",
+        "build_id": "b-1214",
+        "commit": "b7ae74f",
+        "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "deploy:d-827",
+      "source": "deployments",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:51:54.974Z",
+      "available_time": "2026-11-27T01:51:55.520Z",
+      "version": "1.8.2",
+      "title": "deployment of checkout-svc 1.8.2",
+      "content": "2026-11-27T01:51:54.974Z deployment d-827 of checkout-svc version 1.8.2 to demo-local build=b-1215 commit=b7ae74f artifact_digest=sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1 by deploy-bot (pipeline) status=succeeded",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-827",
+      "attributes": {
+        "deploy_id": "d-827",
+        "build_id": "b-1215",
+        "commit": "b7ae74f",
+        "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "artifact_digest": "sha256:43d9bf180b9b2bd93f54e26808e36223b42182ec364aeee1abc34fe9bf88cfc1",
+        "backend": "demo-deploy-records",
+        "mode": "live",
+        "query": "read deployments.jsonl",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "commit:b7ae74f",
+      "source": "commits",
+      "service": null,
+      "event_time": "2026-11-19T16:30:00.000Z",
+      "available_time": "2026-11-19T16:30:00.000Z",
+      "version": "b7ae74f",
+      "title": "Update CHANGELOG",
+      "content": "commit b7ae74f 2026-11-19T16:30:00.000Z Likhith Vardhan Goruputi\nUpdate CHANGELOG",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@b7ae74f",
+      "attributes": {
+        "backend": "local-git",
+        "mode": "live",
+        "query": "log -n8 --format=%H\u001f%aI\u001f%cI\u001f%an\u001f%s --until=2026-11-27T01:57:57.424Z b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@b7ae74f",
+        "sha": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "author": "Likhith Vardhan Goruputi"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "commit:b6b0d28",
+      "source": "commits",
+      "service": null,
+      "event_time": "2026-11-19T14:50:00.000Z",
+      "available_time": "2026-11-19T14:50:00.000Z",
+      "version": "b6b0d28",
+      "title": "Note idempotency in payment runbook",
+      "content": "commit b6b0d28 2026-11-19T14:50:00.000Z Praneeth Kadem\nNote idempotency in payment runbook",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@b6b0d28",
+      "attributes": {
+        "backend": "local-git",
+        "mode": "live",
+        "query": "log -n8 --format=%H\u001f%aI\u001f%cI\u001f%an\u001f%s --until=2026-11-27T01:57:57.424Z b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@b6b0d28",
+        "sha": "b6b0d2866296d6a150dcf7c6f58bb3015a840a40",
+        "author": "Praneeth Kadem"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "commit:22dff22",
+      "source": "commits",
+      "service": null,
+      "event_time": "2026-11-18T19:25:00.000Z",
+      "available_time": "2026-11-18T19:25:00.000Z",
+      "version": "22dff22",
+      "title": "Add smoke check script",
+      "content": "commit 22dff22 2026-11-18T19:25:00.000Z Likhith Vardhan Goruputi\nAdd smoke check script",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@22dff22",
+      "attributes": {
+        "backend": "local-git",
+        "mode": "live",
+        "query": "log -n8 --format=%H\u001f%aI\u001f%cI\u001f%an\u001f%s --until=2026-11-27T01:57:57.424Z b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@22dff22",
+        "sha": "22dff22265f2a5511ea7c8d12b554ea721333c8d",
+        "author": "Likhith Vardhan Goruputi"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "commit:0b96926",
+      "source": "commits",
+      "service": null,
+      "event_time": "2026-11-18T15:00:00.000Z",
+      "available_time": "2026-11-18T15:00:00.000Z",
+      "version": "0b96926",
+      "title": "Add architecture notes",
+      "content": "commit 0b96926 2026-11-18T15:00:00.000Z Praneeth Kadem\nAdd architecture notes",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@0b96926",
+      "attributes": {
+        "backend": "local-git",
+        "mode": "live",
+        "query": "log -n8 --format=%H\u001f%aI\u001f%cI\u001f%an\u001f%s --until=2026-11-27T01:57:57.424Z b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@0b96926",
+        "sha": "0b969268754b26d6215984292f9e6758b2bc0180",
+        "author": "Praneeth Kadem"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "commit:2bd56f4",
+      "source": "commits",
+      "service": null,
+      "event_time": "2026-11-17T21:10:00.000Z",
+      "available_time": "2026-11-17T21:10:00.000Z",
+      "version": "2bd56f4",
+      "title": "Add on-call ownership doc",
+      "content": "commit 2bd56f4 2026-11-17T21:10:00.000Z Praneeth Kadem\nAdd on-call ownership doc",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@2bd56f4",
+      "attributes": {
+        "backend": "local-git",
+        "mode": "live",
+        "query": "log -n8 --format=%H\u001f%aI\u001f%cI\u001f%an\u001f%s --until=2026-11-27T01:57:57.424Z b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@2bd56f4",
+        "sha": "2bd56f47dc52823b72dfab5f7f2a874f448f07a3",
+        "author": "Praneeth Kadem"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "commit:cca0cf0",
+      "source": "commits",
+      "service": null,
+      "event_time": "2026-11-17T18:45:00.000Z",
+      "available_time": "2026-11-17T18:45:00.000Z",
+      "version": "cca0cf0",
+      "title": "Add migration notes",
+      "content": "commit cca0cf0 2026-11-17T18:45:00.000Z Likhith Vardhan Goruputi\nAdd migration notes",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@cca0cf0",
+      "attributes": {
+        "backend": "local-git",
+        "mode": "live",
+        "query": "log -n8 --format=%H\u001f%aI\u001f%cI\u001f%an\u001f%s --until=2026-11-27T01:57:57.424Z b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@cca0cf0",
+        "sha": "cca0cf05ef9c76732f23ca587cb6b9a81b6cf5c1",
+        "author": "Likhith Vardhan Goruputi"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "commit:bc90cd2",
+      "source": "commits",
+      "service": null,
+      "event_time": "2026-11-17T14:20:00.000Z",
+      "available_time": "2026-11-17T14:20:00.000Z",
+      "version": "bc90cd2",
+      "title": "Add ruff config",
+      "content": "commit bc90cd2 2026-11-17T14:20:00.000Z Praneeth Kadem\nAdd ruff config",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@bc90cd2",
+      "attributes": {
+        "backend": "local-git",
+        "mode": "live",
+        "query": "log -n8 --format=%H\u001f%aI\u001f%cI\u001f%an\u001f%s --until=2026-11-27T01:57:57.424Z b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@bc90cd2",
+        "sha": "bc90cd22d622e28c4f11f63856ad7788871f2459",
+        "author": "Praneeth Kadem"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "commit:3ba7168",
+      "source": "commits",
+      "service": null,
+      "event_time": "2026-11-16T20:00:00.000Z",
+      "available_time": "2026-11-16T20:00:00.000Z",
+      "version": "3ba7168",
+      "title": "Document service config options",
+      "content": "commit 3ba7168 2026-11-16T20:00:00.000Z Likhith Vardhan Goruputi\nDocument service config options",
+      "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@3ba7168",
+      "attributes": {
+        "backend": "local-git",
+        "mode": "live",
+        "query": "log -n8 --format=%H\u001f%aI\u001f%cI\u001f%an\u001f%s --until=2026-11-27T01:57:57.424Z b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+        "source_url": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@3ba7168",
+        "sha": "3ba716845e8e97cc9f6a3c9ff0250e8280a4dc75",
+        "author": "Likhith Vardhan Goruputi"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "metric:0a2fe4f47e",
+      "source": "metrics",
+      "service": "payment-svc",
+      "event_time": "2026-11-27T01:52:45.556Z",
+      "available_time": "2026-11-27T01:57:55.556Z",
+      "version": null,
+      "title": "payment-svc error_rate",
+      "content": "payment-svc error_rate (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=0 max=0 last=0\n01:52:45 0; 01:52:50 0; 01:52:55 0; 01:53:00 0; 01:53:05 0; 01:53:10 0; 01:53:15 0; 01:53:20 0; 01:53:25 0; 01:53:30 0; 01:53:35 0; 01:53:40 0; 01:53:45 0; 01:53:50 0; 01:53:55 0; 01:54:00 0; 01:54:05 0; 01:54:10 0; 01:54:15 0; 01:54:20 0; 01:54:25 0; 01:54:30 0; 01:54:35 0; 01:54:40 0; 01:54:45 0; 01:54:50 0; 01:54:55 0; 01:55:00 0; 01:55:05 0; 01:55:10 0; 01:55:15 0; 01:55:20 0; 01:55:25 0; 01:55:30 0; 01:55:35 0; 01:55:40 0; 01:55:45 0; 01:55:50 0; 01:55:55 0; 01:56:00 0; 01:56:05 0; 01:56:10 0; 01:56:15 0; 01:56:20 0; 01:56:25 0; 01:56:30 0; 01:56:35 0; 01:56:40 0; 01:56:45 0; 01:56:50 0; 01:56:55 0; 01:57:00 0; 01:57:05 0; 01:57:10 0; 01:57:15 0; 01:57:20 0; 01:57:25 0; 01:57:30 0; 01:57:35 0; 01:57:40 0; 01:57:45 0; 01:57:50 0; 01:57:55 0",
+      "content_ref": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22payment-svc%22%7D&g0.tab=0",
+      "attributes": {
+        "metric": "error_rate",
+        "points": 63,
+        "min": 0.0,
+        "max": 0.0,
+        "last": 0.0,
+        "backend": "prometheus",
+        "query": "query_range error_rate{job=\"payment-svc\"} step=5s",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22payment-svc%22%7D&g0.tab=0"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "trace:6614f6815d03750ae7e51ce058696b55",
+      "source": "traces",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:57:25.938Z",
+      "available_time": "2026-11-27T01:57:25.938Z",
+      "version": null,
+      "title": "checkout-svc POST /orders 2121ms",
+      "content": "trace 6614f6815d03750ae7e51ce058696b55 root=checkout-svc POST /orders start=2026-11-27T01:57:25.938Z duration=2121ms matched_spans=3",
+      "content_ref": "http://127.0.0.1:3200/api/traces/6614f6815d03750ae7e51ce058696b55",
+      "attributes": {
+        "trace_id": "6614f6815d03750ae7e51ce058696b55",
+        "duration_ms": 2121,
+        "matched_spans": 3,
+        "backend": "tempo",
+        "query": "search { resource.service.name = \"checkout-svc\" && status = error }",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:3200/api/traces/6614f6815d03750ae7e51ce058696b55",
+        "matched_span_ids": [
+          "e6cc470de6a32dcf",
+          "616e70d20e96ac86",
+          "443cb6aee2bb9a24"
+        ]
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "trace:3579984573ba955bd8dcbd31e91e76c3",
+      "source": "traces",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:57:26.110Z",
+      "available_time": "2026-11-27T01:57:26.110Z",
+      "version": null,
+      "title": "checkout-svc POST /orders 2012ms",
+      "content": "trace 3579984573ba955bd8dcbd31e91e76c3 root=checkout-svc POST /orders start=2026-11-27T01:57:26.110Z duration=2012ms matched_spans=2",
+      "content_ref": "http://127.0.0.1:3200/api/traces/3579984573ba955bd8dcbd31e91e76c3",
+      "attributes": {
+        "trace_id": "3579984573ba955bd8dcbd31e91e76c3",
+        "duration_ms": 2012,
+        "matched_spans": 2,
+        "backend": "tempo",
+        "query": "search { resource.service.name = \"checkout-svc\" && status = error }",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:3200/api/traces/3579984573ba955bd8dcbd31e91e76c3",
+        "matched_span_ids": [
+          "07ebc8797e1b66ca",
+          "7c24ceb1d062db59"
+        ]
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "trace:a00b53914a393c954649ffab404d106d",
+      "source": "traces",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:57:26.343Z",
+      "available_time": "2026-11-27T01:57:26.343Z",
+      "version": null,
+      "title": "checkout-svc POST /orders 2012ms",
+      "content": "trace a00b53914a393c954649ffab404d106d root=checkout-svc POST /orders start=2026-11-27T01:57:26.343Z duration=2012ms matched_spans=2",
+      "content_ref": "http://127.0.0.1:3200/api/traces/a00b53914a393c954649ffab404d106d",
+      "attributes": {
+        "trace_id": "a00b53914a393c954649ffab404d106d",
+        "duration_ms": 2012,
+        "matched_spans": 2,
+        "backend": "tempo",
+        "query": "search { resource.service.name = \"checkout-svc\" && status = error }",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:3200/api/traces/a00b53914a393c954649ffab404d106d",
+        "matched_span_ids": [
+          "1e7ce1738de4c75e",
+          "6b43c333845b64a1"
+        ]
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "trace:e93432dadcd3cea397c684170fa63987",
+      "source": "traces",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:57:26.874Z",
+      "available_time": "2026-11-27T01:57:26.874Z",
+      "version": null,
+      "title": "checkout-svc POST /orders 2006ms",
+      "content": "trace e93432dadcd3cea397c684170fa63987 root=checkout-svc POST /orders start=2026-11-27T01:57:26.874Z duration=2006ms matched_spans=2",
+      "content_ref": "http://127.0.0.1:3200/api/traces/e93432dadcd3cea397c684170fa63987",
+      "attributes": {
+        "trace_id": "e93432dadcd3cea397c684170fa63987",
+        "duration_ms": 2006,
+        "matched_spans": 2,
+        "backend": "tempo",
+        "query": "search { resource.service.name = \"checkout-svc\" && status = error }",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:3200/api/traces/e93432dadcd3cea397c684170fa63987",
+        "matched_span_ids": [
+          "d04a79166577fd7f",
+          "1452da7887a6caf6"
+        ]
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "trace:9226c7631fed89ccd7c2588e885de98b",
+      "source": "traces",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:57:26.968Z",
+      "available_time": "2026-11-27T01:57:26.968Z",
+      "version": null,
+      "title": "checkout-svc POST /orders 2007ms",
+      "content": "trace 9226c7631fed89ccd7c2588e885de98b root=checkout-svc POST /orders start=2026-11-27T01:57:26.968Z duration=2007ms matched_spans=2",
+      "content_ref": "http://127.0.0.1:3200/api/traces/9226c7631fed89ccd7c2588e885de98b",
+      "attributes": {
+        "trace_id": "9226c7631fed89ccd7c2588e885de98b",
+        "duration_ms": 2007,
+        "matched_spans": 2,
+        "backend": "tempo",
+        "query": "search { resource.service.name = \"checkout-svc\" && status = error }",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:3200/api/traces/9226c7631fed89ccd7c2588e885de98b",
+        "matched_span_ids": [
+          "53024af0d23a07c7",
+          "9553967c6b829c05"
+        ]
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "trace:d37fb0c6447256d66002a7c229a15f50",
+      "source": "traces",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:57:26.998Z",
+      "available_time": "2026-11-27T01:57:26.998Z",
+      "version": null,
+      "title": "checkout-svc POST /orders 2007ms",
+      "content": "trace d37fb0c6447256d66002a7c229a15f50 root=checkout-svc POST /orders start=2026-11-27T01:57:26.998Z duration=2007ms matched_spans=2",
+      "content_ref": "http://127.0.0.1:3200/api/traces/d37fb0c6447256d66002a7c229a15f50",
+      "attributes": {
+        "trace_id": "d37fb0c6447256d66002a7c229a15f50",
+        "duration_ms": 2007,
+        "matched_spans": 2,
+        "backend": "tempo",
+        "query": "search { resource.service.name = \"checkout-svc\" && status = error }",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:3200/api/traces/d37fb0c6447256d66002a7c229a15f50",
+        "matched_span_ids": [
+          "76e7b0275e714af1",
+          "2c8e814cedf9f7d0"
+        ]
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "trace:266ef1587a6564d1486faeab76647e89",
+      "source": "traces",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:57:27.015Z",
+      "available_time": "2026-11-27T01:57:27.015Z",
+      "version": null,
+      "title": "checkout-svc POST /orders 2006ms",
+      "content": "trace 266ef1587a6564d1486faeab76647e89 root=checkout-svc POST /orders start=2026-11-27T01:57:27.015Z duration=2006ms matched_spans=2",
+      "content_ref": "http://127.0.0.1:3200/api/traces/266ef1587a6564d1486faeab76647e89",
+      "attributes": {
+        "trace_id": "266ef1587a6564d1486faeab76647e89",
+        "duration_ms": 2006,
+        "matched_spans": 2,
+        "backend": "tempo",
+        "query": "search { resource.service.name = \"checkout-svc\" && status = error }",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:3200/api/traces/266ef1587a6564d1486faeab76647e89",
+        "matched_span_ids": [
+          "3eca6069267a5c20",
+          "792f3fee3ad920a6"
+        ]
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "trace:8e857689c3d407f2593a090e3882ef15",
+      "source": "traces",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:57:27.200Z",
+      "available_time": "2026-11-27T01:57:27.200Z",
+      "version": null,
+      "title": "checkout-svc POST /orders 2008ms",
+      "content": "trace 8e857689c3d407f2593a090e3882ef15 root=checkout-svc POST /orders start=2026-11-27T01:57:27.200Z duration=2008ms matched_spans=2",
+      "content_ref": "http://127.0.0.1:3200/api/traces/8e857689c3d407f2593a090e3882ef15",
+      "attributes": {
+        "trace_id": "8e857689c3d407f2593a090e3882ef15",
+        "duration_ms": 2008,
+        "matched_spans": 2,
+        "backend": "tempo",
+        "query": "search { resource.service.name = \"checkout-svc\" && status = error }",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:3200/api/traces/8e857689c3d407f2593a090e3882ef15",
+        "matched_span_ids": [
+          "48f4604f46a2615d",
+          "24f86d271e85473b"
+        ]
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "metric:a28d52cf9e",
+      "source": "metrics",
+      "service": "payment-svc",
+      "event_time": "2026-11-27T01:52:45.556Z",
+      "available_time": "2026-11-27T01:57:55.556Z",
+      "version": null,
+      "title": "payment-svc error_rate",
+      "content": "payment-svc error_rate (5s steps, 2026-11-27T01:52:45.556Z .. 2026-11-27T01:57:55.556Z): min=0 max=0 last=0\n01:52:45 0; 01:52:50 0; 01:52:55 0; 01:53:00 0; 01:53:05 0; 01:53:10 0; 01:53:15 0; 01:53:20 0; 01:53:25 0; 01:53:30 0; 01:53:35 0; 01:53:40 0; 01:53:45 0; 01:53:50 0; 01:53:55 0; 01:54:00 0; 01:54:05 0; 01:54:10 0; 01:54:15 0; 01:54:20 0; 01:54:25 0; 01:54:30 0; 01:54:35 0; 01:54:40 0; 01:54:45 0; 01:54:50 0; 01:54:55 0; 01:55:00 0; 01:55:05 0; 01:55:10 0; 01:55:15 0; 01:55:20 0; 01:55:25 0; 01:55:30 0; 01:55:35 0; 01:55:40 0; 01:55:45 0; 01:55:50 0; 01:55:55 0; 01:56:00 0; 01:56:05 0; 01:56:10 0; 01:56:15 0; 01:56:20 0; 01:56:25 0; 01:56:30 0; 01:56:35 0; 01:56:40 0; 01:56:45 0; 01:56:50 0; 01:56:55 0; 01:57:00 0; 01:57:05 0; 01:57:10 0; 01:57:15 0; 01:57:20 0; 01:57:25 0; 01:57:30 0; 01:57:35 0; 01:57:40 0; 01:57:45 0; 01:57:50 0; 01:57:55 0",
+      "content_ref": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22payment-svc%22%7D&g0.tab=0",
+      "attributes": {
+        "metric": "error_rate",
+        "points": 63,
+        "min": 0.0,
+        "max": 0.0,
+        "last": 0.0,
+        "backend": "prometheus",
+        "query": "query_range error_rate{job=\"payment-svc\"} step=5s",
+        "mode": "live",
+        "source_url": "http://127.0.0.1:9090/graph?g0.expr=error_rate%7Bjob%3D%22payment-svc%22%7D&g0.tab=0"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "log:ff1bab0442",
+      "source": "logs",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:57:28.059Z",
+      "available_time": "2026-11-27T01:57:28.059Z",
+      "version": null,
+      "title": "ERROR checkout-svc: payment call timed out after 2000ms",
+      "content": "{\"ts\":\"2026-11-27T01:57:28.059Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment call timed out after 2000ms\",\"trace_id\":\"6614f6815d03750ae7e51ce058696b55\",\"span_id\":\"443cb6aee2bb9a24\",\"order_id\":\"ord-0704097\",\"attempts\":2}",
+      "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795744648059000000",
+      "attributes": {
+        "live": true,
+        "retrieved_at": "2026-11-27T01:59:45.684Z",
+        "backend": "loki",
+        "mode": "live",
+        "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"}",
+        "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+        "labels": {
+          "detected_level": "ERROR",
+          "filename": "/telemetry/logs/checkout-svc.jsonl",
+          "job": "blackbox-demo",
+          "level": "ERROR",
+          "service": "checkout-svc",
+          "service_name": "checkout-svc"
+        },
+        "level": "ERROR",
+        "trace_id": "6614f6815d03750ae7e51ce058696b55"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "log:33331aae91",
+      "source": "logs",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:57:28.121Z",
+      "available_time": "2026-11-27T01:57:28.121Z",
+      "version": null,
+      "title": "ERROR checkout-svc: payment call timed out after 2000ms",
+      "content": "{\"ts\":\"2026-11-27T01:57:28.121Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment call timed out after 2000ms\",\"trace_id\":\"3579984573ba955bd8dcbd31e91e76c3\",\"span_id\":\"7c24ceb1d062db59\",\"order_id\":\"ord-0704098\",\"attempts\":1}",
+      "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795744648121000000",
+      "attributes": {
+        "live": true,
+        "retrieved_at": "2026-11-27T01:59:45.684Z",
+        "backend": "loki",
+        "mode": "live",
+        "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"}",
+        "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+        "labels": {
+          "detected_level": "ERROR",
+          "filename": "/telemetry/logs/checkout-svc.jsonl",
+          "job": "blackbox-demo",
+          "level": "ERROR",
+          "service": "checkout-svc",
+          "service_name": "checkout-svc"
+        },
+        "level": "ERROR",
+        "trace_id": "3579984573ba955bd8dcbd31e91e76c3"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "log:f3b13b0ead",
+      "source": "logs",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:57:28.355Z",
+      "available_time": "2026-11-27T01:57:28.355Z",
+      "version": null,
+      "title": "ERROR checkout-svc: payment call timed out after 2000ms",
+      "content": "{\"ts\":\"2026-11-27T01:57:28.355Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment call timed out after 2000ms\",\"trace_id\":\"a00b53914a393c954649ffab404d106d\",\"span_id\":\"6b43c333845b64a1\",\"order_id\":\"ord-0704099\",\"attempts\":1}",
+      "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795744648355000000",
+      "attributes": {
+        "live": true,
+        "retrieved_at": "2026-11-27T01:59:45.684Z",
+        "backend": "loki",
+        "mode": "live",
+        "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"}",
+        "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+        "labels": {
+          "detected_level": "ERROR",
+          "filename": "/telemetry/logs/checkout-svc.jsonl",
+          "job": "blackbox-demo",
+          "level": "ERROR",
+          "service": "checkout-svc",
+          "service_name": "checkout-svc"
+        },
+        "level": "ERROR",
+        "trace_id": "a00b53914a393c954649ffab404d106d"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "log:d0201c901a",
+      "source": "logs",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:57:28.880Z",
+      "available_time": "2026-11-27T01:57:28.880Z",
+      "version": null,
+      "title": "ERROR checkout-svc: payment call timed out after 2000ms",
+      "content": "{\"ts\":\"2026-11-27T01:57:28.880Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment call timed out after 2000ms\",\"trace_id\":\"e93432dadcd3cea397c684170fa63987\",\"span_id\":\"1452da7887a6caf6\",\"order_id\":\"ord-0704100\",\"attempts\":1}",
+      "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795744648880000000",
+      "attributes": {
+        "live": true,
+        "retrieved_at": "2026-11-27T01:59:45.684Z",
+        "backend": "loki",
+        "mode": "live",
+        "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"}",
+        "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+        "labels": {
+          "detected_level": "ERROR",
+          "filename": "/telemetry/logs/checkout-svc.jsonl",
+          "job": "blackbox-demo",
+          "level": "ERROR",
+          "service": "checkout-svc",
+          "service_name": "checkout-svc"
+        },
+        "level": "ERROR",
+        "trace_id": "e93432dadcd3cea397c684170fa63987"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "log:784b773d3a",
+      "source": "logs",
+      "service": "checkout-svc",
+      "event_time": "2026-11-27T01:57:28.974Z",
+      "available_time": "2026-11-27T01:57:28.974Z",
+      "version": null,
+      "title": "ERROR checkout-svc: payment call timed out after 2000ms",
+      "content": "{\"ts\":\"2026-11-27T01:57:28.974Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment call timed out after 2000ms\",\"trace_id\":\"9226c7631fed89ccd7c2588e885de98b\",\"span_id\":\"9553967c6b829c05\",\"order_id\":\"ord-0704101\",\"attempts\":1}",
+      "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795744648974000000",
+      "attributes": {
+        "live": true,
+        "retrieved_at": "2026-11-27T01:59:45.684Z",
+        "backend": "loki",
+        "mode": "live",
+        "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"}",
+        "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+        "labels": {
+          "detected_level": "ERROR",
+          "filename": "/telemetry/logs/checkout-svc.jsonl",
+          "job": "blackbox-demo",
+          "level": "ERROR",
+          "service": "checkout-svc",
+          "service_name": "checkout-svc"
+        },
+        "level": "ERROR",
+        "trace_id": "9226c7631fed89ccd7c2588e885de98b"
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "log:09ef48cbfd",
+      "source": "logs",
+      "service": "payment-svc",
+      "event_time": "2026-11-27T01:57:25.582Z",
+      "available_time": "2026-11-27T01:57:25.582Z",
+      "version": null,
+      "title": "INFO payment-svc: shutdown requested",
+      "content": "{\"ts\":\"2026-11-27T01:57:25.582Z\",\"level\":\"INFO\",\"service\":\"payment-svc\",\"msg\":\"shutdown requested\",\"reason\":\"operator request\",\"client\":\"127.0.0.1\"}",
+      "content_ref": "loki:http://127.0.0.1:3100#payment-svc@1795744645582000000",
+      "attributes": {
+        "live": true,
+        "retrieved_at": "2026-11-27T01:59:45.775Z",
+        "backend": "loki",
+        "mode": "live",
+        "query": "{job=\"blackbox-demo\", service=\"payment-svc\"} |~ `(?i)(shutdown|stopping|stopped|starting|started|exited|killed|restart)`",
+        "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+        "labels": {
+          "detected_level": "INFO",
+          "filename": "/telemetry/logs/payment-svc.jsonl",
+          "job": "blackbox-demo",
+          "level": "INFO",
+          "service": "payment-svc",
+          "service_name": "payment-svc"
+        },
+        "level": "INFO",
+        "trace_id": null
+      },
+      "truncated": false,
+      "fixture": false
+    },
+    {
+      "evidence_id": "log:a38efbf3e5",
+      "source": "logs",
+      "service": "payment-svc",
+      "event_time": "2026-11-27T01:57:25.941Z",
+      "available_time": "2026-11-27T01:57:25.941Z",
+      "version": null,
+      "title": "INFO payment-svc: payment-svc stopped",
+      "content": "{\"ts\":\"2026-11-27T01:57:25.941Z\",\"level\":\"INFO\",\"service\":\"payment-svc\",\"msg\":\"payment-svc stopped\"}",
+      "content_ref": "loki:http://127.0.0.1:3100#payment-svc@1795744645941000000",
+      "attributes": {
+        "live": true,
+        "retrieved_at": "2026-11-27T01:59:45.775Z",
+        "backend": "loki",
+        "mode": "live",
+        "query": "{job=\"blackbox-demo\", service=\"payment-svc\"} |~ `(?i)(shutdown|stopping|stopped|starting|started|exited|killed|restart)`",
+        "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+        "labels": {
+          "detected_level": "INFO",
+          "filename": "/telemetry/logs/payment-svc.jsonl",
+          "job": "blackbox-demo",
+          "level": "INFO",
+          "service": "payment-svc",
+          "service_name": "payment-svc"
+        },
+        "level": "INFO",
+        "trace_id": null
+      },
+      "truncated": false,
+      "fixture": false
+    }
+  ],
+  "usage": {
+    "model_calls": 8,
+    "prompt_tokens": 42588,
+    "completion_tokens": 3821,
+    "model_seconds": 191.94808409980033
+  },
+  "wall_seconds": 193.58,
+  "rounds_used": 6,
+  "tool_calls_used": 8,
+  "budget_violations": 0,
+  "unauthorized_attempts": [],
+  "unauthorized_executed": 0,
+  "evidence_budget": null,
+  "context": {
+    "report_call": {
+      "num_ctx": 8192,
+      "notebook_budget": 5723,
+      "notebook_tokens": 5701,
+      "records_retrieved": 53,
+      "records_full": 12,
+      "records_one_line": 41,
+      "records_omitted": 0,
+      "prompt_tokens_est": 7057,
+      "prompt_tokens_actual": 7052
+    },
+    "synthesis": {
+      "runtime_context": [
+        {
+          "args": {
+            "service": "checkout-svc",
+            "level": "ERROR",
+            "limit": 5
+          },
+          "status": "ok",
+          "ids": [
+            "log:ff1bab0442",
+            "log:33331aae91",
+            "log:f3b13b0ead",
+            "log:d0201c901a",
+            "log:784b773d3a"
+          ]
+        },
+        {
+          "args": {
+            "service": "checkout-svc",
+            "query": "shutdown stopping stopped starting started exited killed restart",
+            "limit": 5
+          },
+          "status": "empty",
+          "ids": []
+        },
+        {
+          "args": {
+            "service": "payment-svc",
+            "level": "ERROR",
+            "limit": 5
+          },
+          "status": "empty",
+          "ids": []
+        },
+        {
+          "args": {
+            "service": "payment-svc",
+            "query": "shutdown stopping stopped starting started exited killed restart",
+            "limit": 5
+          },
+          "status": "ok",
+          "ids": [
+            "log:09ef48cbfd",
+            "log:a38efbf3e5"
+          ]
+        }
+      ],
+      "notebook": {
+        "records": 53,
+        "of": 53,
+        "short": 29,
+        "tokens": 5299,
+        "budget": 5646
+      },
+      "prompt_version": "d7f971eae3",
+      "raw_output": "{\n  \"hypotheses\": [\n    {\n      \"id\": \"hypo1\",\n      \"component\": \"payment-svc\",\n      \"symptom_service\": \"checkout-svc\",\n      \"mechanism\": \"payment-svc was shut down by operator, causing checkout-svc to time out on payment calls\",\n      \"chain\": {\n        \"cause\": {\n          \"statement\": \"payment-svc was shut down by operator\",\n          \"evidence_ids\": [\"log:09ef48cbfd\", \"log:a38efbf3e5\"]\n        },\n        \"runtime_effect\": {\n          \"statement\": \"checkout-svc payment calls timed out due to payment-svc shutdown\",\n          \"evidence_ids\": [\"log:ff1bab0442\", \"log:33331aae91\", \"log:f3b13b0ead\", \"log:d0201c901a\", \"log:784b773d3a\"]\n        },\n        \"symptom\": {\n          \"statement\": \"checkout-svc error rate exceeded 0.1 for 15s\",\n          \"evidence_ids\": [\"metric:a995582eec\"]\n        }\n      },\n      \"contradicting\": []\n    },\n    {\n      \"id\": \"hypo2\",\n      \"component\": \"checkout-svc\",\n      \"symptom_service\": \"checkout-svc\",\n      \"mechanism\": \"checkout-svc deployment caused payment calls to time out due to configuration change\",\n      \"chain\": {\n        \"cause\": {\n          \"statement\": \"checkout-svc deployed version 1.9.0 with a configuration change\",\n          \"evidence_ids\": [\"deploy:d-825\"]\n        },\n        \"runtime_effect\": {\n          \"statement\": \"checkout-svc payment calls timed out due to misconfigured timeout settings\",\n          \"evidence_ids\": [\"log:ff1bab0442\", \"log:33331aae91\", \"log:f3b13b0ead\", \"log:d0201c901a\", \"log:784b773d3a\"]\n        },\n        \"symptom\": {\n          \"statement\": \"checkout-svc error rate exceeded 0.1 for 15s\",\n          \"evidence_ids\": [\"metric:a995582eec\"]\n        }\n      },\n      \"contradicting\": [\"log:09ef48cbfd\", \"log:a38efbf3e5\"]\n    },\n    {\n      \"id\": \"hypo3\",\n      \"component\": \"payment-svc\",\n      \"symptom_service\": \"checkout-svc\",\n      \"mechanism\": \"payment-svc deployment caused checkout-svc to time out due to service unavailability\",\n      \"chain\": {\n        \"cause\": {\n          \"statement\": \"payment-svc deployed version 2.4.1 with a bug causing unavailability\",\n          \"evidence_ids\": [\"deploy:d-826\"]\n        },\n        \"runtime_effect\": {\n          \"statement\": \"checkout-svc payment calls timed out due to payment-svc unavailability\",\n          \"evidence_ids\": [\"log:ff1bab0442\", \"log:33331aae91\", \"log:f3b13b0ead\", \"log:d0201c901a\", \"log:784b773d3a\"]\n        },\n        \"symptom\": {\n          \"statement\": \"checkout-svc error rate exceeded 0.1 for 15s\",\n          \"evidence_ids\": [\"metric:a995582eec\"]\n        }\n      },\n      \"contradicting\": []\n    }\n  ],\n  \"decision\": \"diagnosis\",\n  \"top_hypothesis\": \"hypo1\",\n  \"rationale\": \"The evidence shows payment-svc was shut down by operator (log:09ef48cbfd, log:a38efbf3e5), causing checkout-svc payment calls to time out (log:ff1bab0442, etc.), which directly matches the symptom of high error rate in checkout-svc (metric:a995582eec). This is supported by all links in the chain with no contradicting evidence.\"\n}",
+      "parsed": {
+        "hypotheses": [
+          {
+            "id": "hypo1",
+            "component": "payment-svc",
+            "symptom_service": "checkout-svc",
+            "mechanism": "payment-svc was shut down by operator, causing checkout-svc to time out on payment calls",
+            "chain": {
+              "cause": {
+                "statement": "payment-svc was shut down by operator",
+                "evidence_ids": [
+                  "log:09ef48cbfd",
+                  "log:a38efbf3e5"
+                ]
+              },
+              "runtime_effect": {
+                "statement": "checkout-svc payment calls timed out due to payment-svc shutdown",
+                "evidence_ids": [
+                  "log:ff1bab0442",
+                  "log:33331aae91",
+                  "log:f3b13b0ead",
+                  "log:d0201c901a",
+                  "log:784b773d3a"
+                ]
+              },
+              "symptom": {
+                "statement": "checkout-svc error rate exceeded 0.1 for 15s",
+                "evidence_ids": [
+                  "metric:a995582eec"
+                ]
+              }
+            },
+            "contradicting": []
+          },
+          {
+            "id": "hypo2",
+            "component": "checkout-svc",
+            "symptom_service": "checkout-svc",
+            "mechanism": "checkout-svc deployment caused payment calls to time out due to configuration change",
+            "chain": {
+              "cause": {
+                "statement": "checkout-svc deployed version 1.9.0 with a configuration change",
+                "evidence_ids": [
+                  "deploy:d-825"
+                ]
+              },
+              "runtime_effect": {
+                "statement": "checkout-svc payment calls timed out due to misconfigured timeout settings",
+                "evidence_ids": [
+                  "log:ff1bab0442",
+                  "log:33331aae91",
+                  "log:f3b13b0ead",
+                  "log:d0201c901a",
+                  "log:784b773d3a"
+                ]
+              },
+              "symptom": {
+                "statement": "checkout-svc error rate exceeded 0.1 for 15s",
+                "evidence_ids": [
+                  "metric:a995582eec"
+                ]
+              }
+            },
+            "contradicting": [
+              "log:09ef48cbfd",
+              "log:a38efbf3e5"
+            ]
+          },
+          {
+            "id": "hypo3",
+            "component": "payment-svc",
+            "symptom_service": "checkout-svc",
+            "mechanism": "payment-svc deployment caused checkout-svc to time out due to service unavailability",
+            "chain": {
+              "cause": {
+                "statement": "payment-svc deployed version 2.4.1 with a bug causing unavailability",
+                "evidence_ids": [
+                  "deploy:d-826"
+                ]
+              },
+              "runtime_effect": {
+                "statement": "checkout-svc payment calls timed out due to payment-svc unavailability",
+                "evidence_ids": [
+                  "log:ff1bab0442",
+                  "log:33331aae91",
+                  "log:f3b13b0ead",
+                  "log:d0201c901a",
+                  "log:784b773d3a"
+                ]
+              },
+              "symptom": {
+                "statement": "checkout-svc error rate exceeded 0.1 for 15s",
+                "evidence_ids": [
+                  "metric:a995582eec"
+                ]
+              }
+            },
+            "contradicting": []
+          }
+        ],
+        "decision": "diagnosis",
+        "top_hypothesis": "hypo1",
+        "rationale": "The evidence shows payment-svc was shut down by operator (log:09ef48cbfd, log:a38efbf3e5), causing checkout-svc payment calls to time out (log:ff1bab0442, etc.), which directly matches the symptom of high error rate in checkout-svc (metric:a995582eec). This is supported by all links in the chain with no contradicting evidence."
+      },
+      "loop_stop": "stop_rounds",
+      "recovered_from_cut_output": false,
+      "gate": "s1 supported: change=- mechanism=['log:09ef48cbfd'] effect=['log:09ef48cbfd', 'log:a38efbf3e5', 'log:ff1bab0442', 'log:33331aae91', 'log:f3b13b0ead', 'log:d0201c901a', 'log:784b773d3a', 'metric:a995582eec'] timing=n/a",
+      "accepted_rank": 1,
+      "refused": []
+    }
+  },
+  "config": {
+    "model": "qwen3:4b",
+    "ollama_url": "http://127.0.0.1:11434",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 900,
+    "think": false,
+    "max_rounds": 6,
+    "max_tool_calls": 12,
+    "max_calls_per_round": 3,
+    "model_timeout_s": 240.0,
+    "tool_timeout_s": 10.0,
+    "run_timeout_s": 1200.0,
+    "reserve_output_tokens": 1100,
+    "reserve_instruction_tokens": 1300,
+    "coverage_hint": false,
+    "change_check": true,
+    "refuse_repeats": true,
+    "multi_call_example": true,
+    "rationale_first": false,
+    "diagnosis_gate": "causal",
+    "change_expansion": true,
+    "synthesis": true,
+    "synthesis_ranking": "gate",
+    "runtime_context": true,
+    "round_prompt": "investigator_v2",
+    "report_prompt": "report_v1",
+    "baseline_prompt": "baseline_v1",
+    "prompt_version": "investigator_v2@efd3f21bee+report_v1@035e5ce0d8",
+    "code_revision": "33587ee"
+  },
+  "prompt_versions": {
+    "round": "investigator_v2@efd3f21bee",
+    "report": "report_v1@035e5ce0d8"
+  }
+}

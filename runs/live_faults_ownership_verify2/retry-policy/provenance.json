@@ -1,0 +1,71 @@
+{
+  "blackbox_commit": "33587ee550b48246959a220af3809f00467063eb",
+  "blackbox_dirty": false,
+  "blackbox_dirty_files": [],
+  "captured_at": "2026-11-27T01:41:29Z",
+  "code_revision_note": "revision at process start; the code this process imported",
+  "config_file": "configs/dev_v3e.yaml",
+  "config_file_sha256": "3e5789670a5cfbf93590263f91e6b54c3beae0b65df8745aa64aa92e7f88d467",
+  "config_effective_sha256": "c231449be9800ce9e4927fde03e8b61ac62a17c5638e617c36e7b328f39a04d2",
+  "model": "qwen3:4b",
+  "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+  "code_source": {
+    "repo": "A:/subjects/genAI/final_project/blackbox-demo-shop",
+    "head": "9e2b2236d639048c6a5348d24783c8bda409b3b1"
+  },
+  "fault": "retry-policy",
+  "alerts": "extended",
+  "argv": [
+    "scripts\\live_fault_sweep.py",
+    "--faults",
+    "retry-policy,payment-stop",
+    "--config",
+    "configs/dev_v3e.yaml",
+    "--alerts",
+    "extended",
+    "--out",
+    "runs/live_faults_ownership_verify2"
+  ],
+  "outcome": "completed",
+  "injected": {
+    "change_id": "retry-policy",
+    "family": "retry_amplification",
+    "kind": "commit",
+    "at": "2026-11-27T01:47:10.541Z",
+    "commit": "9e2b2236d639048c6a5348d24783c8bda409b3b1",
+    "builds": [
+      "b-1280"
+    ],
+    "deployments": [
+      "d-825"
+    ],
+    "done_at": "2026-11-27T01:47:13.259Z"
+  },
+  "incident_id": "LIVE-F1A782",
+  "alert": "error_rate > 0.1 for 15s",
+  "incident_timing": {
+    "rule": "payment-svc:error_rate>0.1:15",
+    "created_at": "2026-11-27T01:47:58.430Z",
+    "searched_since": "2026-11-27T01:47:10.541Z",
+    "lookback_s": 300,
+    "episodes_found": 1,
+    "episodes_in_incident": 1,
+    "first_onset_at": "2026-11-27T01:47:40.541Z",
+    "first_fired_at": "2026-11-27T01:47:50.541Z",
+    "latest_onset_at": "2026-11-27T01:47:40.541Z",
+    "latest_fired_at": "2026-11-27T01:47:50.541Z",
+    "window_start": "2026-11-27T01:42:50.541Z",
+    "window_end": "2026-11-27T01:47:58.430Z",
+    "investigation_cutoff": "2026-11-27T01:47:58.430Z",
+    "episodes": [
+      {
+        "onset": "2026-11-27T01:47:40.541Z",
+        "fired": "2026-11-27T01:47:50.541Z",
+        "end": "2026-11-27T01:47:50.541Z",
+        "value": 0.3077
+      }
+    ],
+    "rule_note": "window starts lookback_s before the first episode of the latest chain of episodes; cutoff fixed when the incident was opened",
+    "investigation_started_at": "2026-11-27T01:47:58.496Z"
+  }
+}

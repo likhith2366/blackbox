@@ -318,3 +318,23 @@ One run; not a stability or accuracy claim.
   stopped after 52 minutes. See `NOT_INVESTIGATED.txt`.
 
 The correction is therefore covered by unit tests only. Its live effect is still unmeasured.
+
+## Ownership correction: live verification (2026-11-27, `runs/live_faults_ownership_verify2/`)
+
+An earlier attempt on 2026-11-26 stopped at the pre-injection check (`runs/live_faults_ownership_verify/`, no
+investigation performed). This attempt first passed an eight-call sustained preflight on the laptop GPU (all calls
+completed, slowest 41 s of the 240 s limit, 100 % on the GPU, back below 80 °C in 80 s). Then fresh retry-policy and
+payment-stop faults were injected in sequence, with BlackBox `33587ee`, dev_v3e, qwen3:4b `359d7dd4bcda…`, the
+timeout and cooling rules unchanged.
+
+- **retry-policy** (`LIVE-F1A782`): **correct**. Synthesis completed and named checkout-svc as the component and
+  payment-svc as the symptom service. The mechanism cites more retries with a shorter timeout, plus deploy `d-825`,
+  build `b-1280` and commit `9e2b223`, which is the injected change. The causal gate accepted it.
+  - Caveat: Loki and Tempo returned 503 at the start, so logs and traces were marked unavailable for the round loop.
+    Logs were still retrieved before synthesis.
+- **payment-stop** (`LIVE-E413A8`): **correct**. Synthesis named payment-svc as the cause and cited the "shutdown
+  requested" and "stopped" logs; checkout-svc was the symptom service.
+
+Both synthesis calls completed normally, so the ownership correction worked live on one fresh incident of each
+direction. The GPU ran at 94–95 °C with software thermal slowdown in both runs. Details are in `RESULT.md` in that
+directory.
