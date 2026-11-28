@@ -1,5 +1,7 @@
 import { api } from './api'
-import { AskPage } from './pages/Ask'
+import { AskRedirect, ChatPage } from './pages/Chat'
+import { ConnectionsPage } from './pages/Connections'
+import { NewInvestigationPage } from './pages/NewInvestigation'
 import { IncidentsPage } from './pages/Incidents'
 import { InvestigationPage } from './pages/Investigation'
 import { JobPage } from './pages/Job'
@@ -27,8 +29,12 @@ export default function App() {
   let body
   if (page === 'i' && id) body = <InvestigationPage key={id} runId={id} />
   else if (page === 'job' && id) body = <JobPage key={id} jobId={id} />
-  else if (page === 'ask' && id) body = <AskPage key={id} runId={id} />
+  else if (page === 'ask' && id) body = <AskRedirect key={id} runId={id} />
+  else if (page === 'chat') body = <ChatPage key={id ?? 'new'} sid={id} />
+  else if (page === 'new') body = <NewInvestigationPage />
+  else if (page === 'connections') body = <ConnectionsPage />
   else body = <IncidentsPage />
+  const tab = (k: string) => (k === 'incidents' ? !page || page === 'i' || page === 'job' : page === k || (k === 'chat' && page === 'ask'))
   return (
     <>
       <header className="topbar">
@@ -37,14 +43,23 @@ export default function App() {
             <span className="brand-mark">B</span> BlackBox
           </a>
           <nav className="nav">
-            <a href={link.home()} className={!page || page === 'i' || page === 'job' ? 'active' : ''}>
+            <a href={link.home()} className={tab('incidents') ? 'active' : ''}>
               Incidents
+            </a>
+            <a href={link.chat()} className={tab('chat') ? 'active' : ''}>
+              Ask BlackBox
+            </a>
+            <a href={link.newInvestigation()} className={tab('new') ? 'active' : ''}>
+              New investigation
+            </a>
+            <a href={link.connections()} className={tab('connections') ? 'active' : ''}>
+              Connections
             </a>
           </nav>
           <Health />
         </div>
       </header>
-      <main>{body}</main>
+      <main className={page === 'chat' ? 'main-chat' : ''}>{body}</main>
     </>
   )
 }

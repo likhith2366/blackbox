@@ -91,6 +91,38 @@ export interface ChatSession {
   session_id: string
   title: string
   turns: Turn[]
+  incident?: { incident_id: string; alert: { title: string; service: string } }
+  source?: { mode: string; run_id?: string | null; incident_id?: string | null } | null
+}
+
+export interface ChatSummary {
+  session_id: string
+  title: string
+  mode: string
+  incident_id: string
+  turns: number
+  open: boolean
+  run_id: string | null
+  can_continue: boolean
+  updated: number
+}
+
+export interface Rule {
+  rule: string
+  service: string
+  symptom: string
+  description: string
+}
+
+export interface SnapshotIncident {
+  incident_id: string
+  alert: { title: string; service: string; condition: string; fired_at: string }
+}
+
+export interface SourceStatus {
+  source: string
+  status: string
+  detail: string
 }
 
 export interface Health {
@@ -135,6 +167,19 @@ export const api = {
   jobs: () => get<{ job_id: string; status: string; request?: { alert?: string } }[]>('/api/jobs'),
   fileToJira: (runId: string) => post<JiraFiled>(`/api/runs/${enc(runId)}/jira`),
   chatStart: (runId: string) => post<ChatSession>('/api/chat/sessions', { mode: 'run', run_id: runId }),
+  chatStartSnapshot: (incidentId: string) =>
+    post<ChatSession>('/api/chat/sessions', { mode: 'snapshot', incident_id: incidentId }),
+  chatList: () => get<ChatSummary[]>('/api/chat/sessions'),
+  chatGet: (sid: string) => get<ChatSession>(`/api/chat/sessions/${enc(sid)}`),
+  rules: () => get<Rule[]>('/api/v2/rules'),
+  snapshotIncidents: () => get<SnapshotIncident[]>('/api/incidents'),
+  investigateSnapshot: (incidentId: string, standard: boolean) =>
+    post<{ job_id: string }>('/api/investigations', {
+      incident_id: incidentId,
+      mode: 'snapshot',
+      settings: standard ? 'standard' : 'improved',
+    }),
+  sources: () => get<{ checked_at: string; sources: SourceStatus[] }>('/api/live/sources'),
   chatAsk: (sid: string, text: string) =>
     post<{ turn: Turn; session: ChatSession }>(`/api/chat/sessions/${enc(sid)}/messages`, { text }),
   exportUrl: (runId: string) => `/api/runs/${enc(runId)}/export`,

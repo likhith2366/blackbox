@@ -21,6 +21,9 @@ export const link = {
   investigation: (runId: string) => `#/i/${encodeURIComponent(runId)}`,
   job: (jobId: string) => `#/job/${encodeURIComponent(jobId)}`,
   ask: (runId: string) => `#/ask/${encodeURIComponent(runId)}`,
+  chat: (sid?: string) => (sid ? `#/chat/${encodeURIComponent(sid)}` : '#/chat'),
+  newInvestigation: () => '#/new',
+  connections: () => '#/connections',
 }
 
 // ------------------------------------------------------------------ data loading

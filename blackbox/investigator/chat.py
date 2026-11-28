@@ -233,10 +233,20 @@ class ChatSession:
     def _queried_tools(self) -> set[str]:
         return {x["tool"] for t in self.turns for x in t.tools if x.get("status") in ("ok", "empty")} |                {json.loads(k)[0] for k in self._calls}
 
+    def restore(self, saved: dict[str, Any]) -> "ChatSession":
+        """Continue a saved conversation: same id, earlier turns and the evidence they retrieved."""
+        self.id = saved["session_id"]
+        self.title = saved.get("title") or self.title
+        self.turns = [Turn(**{k: v for k, v in t.items() if k in Turn.__dataclass_fields__}) for t in saved.get("turns", [])]
+        self.evidence = {k: EvidenceRecord(**v) for k, v in (saved.get("evidence") or {}).items()}
+        self.source = saved.get("source")
+        return self
+
     def to_dict(self) -> dict[str, Any]:
         inc = self.backend.incident()
         return {"session_id": self.id, "title": self.title, "incident": inc.model_dump(mode="json"),
                 "mode": getattr(self.backend, "mode", "snapshot"), "prompt_version": self.prompt_version,
                 "turns": [t.__dict__ for t in self.turns],
                 "incident_timing": getattr(self, "incident_timing", None),
+                "source": getattr(self, "source", None),
                 "evidence": {k: v.model_dump(mode="json") for k, v in self.evidence.items()}}

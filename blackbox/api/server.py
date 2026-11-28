@@ -21,6 +21,7 @@ from pydantic import BaseModel
 
 from blackbox import provenance as _provenance_at_start  # noqa: F401  (records the code revision at server start)
 from blackbox.api import gpu_lock
+from blackbox.evidence.backend import load_backend
 from blackbox.schemas import RunConfig
 
 import os
@@ -326,13 +327,44 @@ def chat_start(req: ChatStart) -> dict:
         backend = load_backend(req.incident_id, snapshot_root=SNAPSHOTS)
     else:
         raise HTTPException(400, "mode must be live_stack, snapshot or run")
-    sess = ChatSession(backend, cfg, title=backend.incident().alert.title)
+    title = backend.incident().alert.title
+    if req.mode == "run":                       # the plain title the incident page shows
+        try:
+            from blackbox.reporting.summary import summarize
+            title = summarize(req.run_id, _run_dir(req.run_id), SNAPSHOTS)["title"].split("] ", 1)[-1].split(" — ")[0]
+        except Exception:
+            pass
+    sess = ChatSession(backend, cfg, title=title)
+    sess.source = {"mode": req.mode, "run_id": req.run_id, "incident_id": req.incident_id}
     if req.mode == "live_stack":
         sess.incident_timing = chat_timing
     with CHAT_LOCK:
         CHATS[sess.id] = sess
     _chat_save(sess)
     return sess.to_dict()
+
+
+def _chat_reopen(sid: str):
+    """A saved conversation about a saved investigation or snapshot can be continued after a restart."""
+    import yaml
+    from blackbox.investigator.chat import ChatSession
+    f = CHAT_DIR / f"{sid}.json"
+    if not f.exists():
+        raise HTTPException(404, "unknown chat session")
+    saved = json.loads(f.read_text(encoding="utf-8"))
+    src = saved.get("source") or {}
+    if src.get("mode") == "run" and src.get("run_id"):
+        from blackbox.evidence.saved_run import SavedRunBackend
+        backend = SavedRunBackend(_run_dir(src["run_id"]), SNAPSHOTS)
+    elif src.get("mode") == "snapshot" and src.get("incident_id"):
+        backend = load_backend(src["incident_id"], snapshot_root=SNAPSHOTS)
+    else:
+        return None
+    cfg = RunConfig(**(yaml.safe_load(CONFIG.read_text(encoding="utf-8")) or {}))
+    sess = ChatSession(backend, cfg).restore(saved)
+    with CHAT_LOCK:
+        CHATS[sid] = sess
+    return sess
 
 
 @app.get("/api/chat/sessions")
@@ -345,7 +377,10 @@ def chat_list() -> list[dict]:
             continue
         out.append({"session_id": d["session_id"], "title": d.get("title"), "mode": d.get("mode"),
                     "incident_id": d["incident"]["incident_id"], "turns": len(d.get("turns", [])),
-                    "open": d["session_id"] in CHATS})
+                    "open": d["session_id"] in CHATS,
+                    "run_id": (d.get("source") or {}).get("run_id"),
+                    "can_continue": (d.get("source") or {}).get("mode") in ("run", "snapshot"),
+                    "updated": max([t.get("at") or 0 for t in d.get("turns", [])] or [f.stat().st_mtime])})
     return out
 
 
@@ -361,9 +396,9 @@ def chat_get(sid: str) -> dict:
 
 @app.post("/api/chat/sessions/{sid}/messages")
 def chat_ask(sid: str, msg: ChatMessage) -> dict:
-    sess = CHATS.get(sid)
+    sess = CHATS.get(sid) or _chat_reopen(sid)
     if sess is None:
-        raise HTTPException(409, "this chat session is closed (the API restarted); start a new one")
+        raise HTTPException(409, "this conversation was about a live incident and cannot be continued; start a new one")
     if not msg.text.strip():
         raise HTTPException(400, "empty message")
     deadline = time.time() + 900

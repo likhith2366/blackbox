@@ -90,6 +90,7 @@ def test_v2_endpoints_list_detail_and_chat_on_a_saved_run(tmp_path, monkeypatch)
     (runs / "live_x" / "quiet" / "output.json").write_text(json.dumps({"status": "no_alert"}), encoding="utf-8")
     monkeypatch.setattr(server, "RUNS", runs)
     monkeypatch.setattr(server, "JIRA_FILED", runs / "jira_filed")
+    monkeypatch.setattr(server, "CHAT_DIR", tmp_path / "chat")        # never write into the real chat history
     c = TestClient(server.app)
     items = c.get("/api/v2/investigations").json()
     assert [i["run_id"] for i in items] == ["live_x~retry"]                 # evaluation runs and no-alert hidden
@@ -98,3 +99,24 @@ def test_v2_endpoints_list_detail_and_chat_on_a_saved_run(tmp_path, monkeypatch)
     assert d["state"] == "cause_found" and d["fix"]
     sess = c.post("/api/chat/sessions", json={"mode": "run", "run_id": "live_x~retry"}).json()
     assert sess["mode"] == "saved" and sess["turns"] == []
+
+
+def test_a_saved_conversation_can_be_continued_after_a_restart(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from blackbox.api import server
+    runs = tmp_path / "runs"
+    write_run(runs / "live_x" / "retry", caller_run())
+    monkeypatch.setattr(server, "RUNS", runs)
+    monkeypatch.setattr(server, "CHAT_DIR", tmp_path / "chat")
+    c = TestClient(server.app)
+    sid = c.post("/api/chat/sessions", json={"mode": "run", "run_id": "live_x~retry"}).json()["session_id"]
+    saved = json.loads((tmp_path / "chat" / f"{sid}.json").read_text(encoding="utf-8"))
+    saved["turns"] = [{"role": "user", "text": "what broke?", "at": 1.0, "citations": [], "confidence": None,
+                       "verification": None, "tools": [], "seconds": 0.0}]
+    (tmp_path / "chat" / f"{sid}.json").write_text(json.dumps(saved), encoding="utf-8")
+    server.CHATS.pop(sid, None)                                          # as after an API restart
+    sess = server._chat_reopen(sid)
+    assert sess.id == sid and [t.text for t in sess.turns] == ["what broke?"]
+    assert sess.source == {"mode": "run", "run_id": "live_x~retry", "incident_id": None}
+    listed = {x["session_id"]: x for x in c.get("/api/chat/sessions").json()}
+    assert listed[sid]["can_continue"] and listed[sid]["run_id"] == "live_x~retry"

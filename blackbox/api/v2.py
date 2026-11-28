@@ -151,3 +151,19 @@ def job(job_id: str) -> dict:
             steps.append(text)
     return {"job_id": job_id, "status": j.get("status"), "run_id": j.get("run_id"), "error": j.get("error"),
             "steps": steps}
+
+
+@router.get("/rules")
+def rules() -> list[dict]:
+    """The alert rules the UI can investigate, in plain words."""
+    from blackbox.evidence.alert_rules import UI, rule_string
+    from blackbox.reporting.jira_bug import SYMPTOM
+    from blackbox.reporting.summary import plain_alert
+    out = []
+    for rule in UI:
+        svc, metric, op, thr, for_s, *floor = rule
+        cond = (f"{metric} > {thr:g}x its 30-min median (and > {floor[0]:g}) for {for_s}s" if op == "x>"
+                else f"{metric} {op} {thr:g} for {for_s}s")
+        out.append({"rule": rule_string(rule), "service": svc, "symptom": SYMPTOM.get(metric, metric.replace("_", " ")),
+                    "description": plain_alert(cond)})
+    return out
