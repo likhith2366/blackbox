@@ -338,3 +338,8 @@ timeout and cooling rules unchanged.
 Both synthesis calls completed normally, so the ownership correction worked live on one fresh incident of each
 direction. The GPU ran at 94–95 °C with software thermal slowdown in both runs. Details are in `RESULT.md` in that
 directory.
+
+## Hard faults after three general fixes (2026-11-28, `runs/live_faults_hard/`)
+
+Static resource-leak check in commit evidence, deployment records that show changed runtime settings, and baseline-relative alert rules (`--alerts relative`). pool-override: **correct** (first time; the relative alert fired and the deployment record showed `PAYMENT_DB_POOL_SIZE: (not set) -> 1`). index-migration: **correct** with one wrong detail, alerted by the relative rule without fixed DB thresholds. Two harmless changes: no alert. pool-fastpath: partially correct; the investigation never looked at payment-svc deployments, fixed in `025d61e` (change check covers every incident service); the rerun failed on an out-of-memory error caused by other applications and is not scored. Details: `runs/live_faults_hard/RESULT.md`.
+

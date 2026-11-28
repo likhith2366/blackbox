@@ -1,0 +1,71 @@
+{
+  "blackbox_commit": "37e843f162d01a1a69ee07ef8aa643cb65a47c27",
+  "blackbox_dirty": false,
+  "blackbox_dirty_files": [],
+  "captured_at": "2026-11-28T16:28:43Z",
+  "code_revision_note": "revision at process start; the code this process imported",
+  "config_file": "configs/dev_v3e.yaml",
+  "config_file_sha256": "3e5789670a5cfbf93590263f91e6b54c3beae0b65df8745aa64aa92e7f88d467",
+  "config_effective_sha256": "c231449be9800ce9e4927fde03e8b61ac62a17c5638e617c36e7b328f39a04d2",
+  "model": "qwen3:4b",
+  "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+  "code_source": {
+    "repo": "A:/subjects/genAI/final_project/blackbox-demo-shop",
+    "head": "8a647dd2e29c366f87d42179d8afa31acd6db5c4"
+  },
+  "fault": "index-migration",
+  "alerts": "relative",
+  "argv": [
+    "scripts\\live_fault_sweep.py",
+    "--faults",
+    "pool-fastpath,pool-override,index-migration,ops-analyze,h-payment-currency-log",
+    "--config",
+    "configs/dev_v3e.yaml",
+    "--alerts",
+    "relative",
+    "--out",
+    "runs/live_faults_hard"
+  ],
+  "outcome": "completed",
+  "injected": {
+    "change_id": "index-migration",
+    "family": "missing_index",
+    "kind": "commit",
+    "at": "2026-11-28T16:58:14.700Z",
+    "commit": "8a647dd2e29c366f87d42179d8afa31acd6db5c4",
+    "builds": [
+      "b-1282"
+    ],
+    "deployments": [
+      "d-840"
+    ],
+    "done_at": "2026-11-28T16:58:18.047Z"
+  },
+  "incident_id": "LIVE-CAD86F",
+  "alert": "db_query_p95_ms > 5x its 30-min median (and > 50) for 30s",
+  "incident_timing": {
+    "rule": "payment-svc:db_query_p95_msx>5@50:30",
+    "created_at": "2026-11-28T16:59:03.485Z",
+    "searched_since": "2026-11-28T16:58:14.700Z",
+    "lookback_s": 300,
+    "episodes_found": 1,
+    "episodes_in_incident": 1,
+    "first_onset_at": "2026-11-28T16:58:24.700Z",
+    "first_fired_at": "2026-11-28T16:58:49.700Z",
+    "latest_onset_at": "2026-11-28T16:58:24.700Z",
+    "latest_fired_at": "2026-11-28T16:58:49.700Z",
+    "window_start": "2026-11-28T16:53:49.700Z",
+    "window_end": "2026-11-28T16:59:03.485Z",
+    "investigation_cutoff": "2026-11-28T16:59:03.485Z",
+    "episodes": [
+      {
+        "onset": "2026-11-28T16:58:24.700Z",
+        "fired": "2026-11-28T16:58:49.700Z",
+        "end": "2026-11-28T16:58:59.700Z",
+        "value": 555.67
+      }
+    ],
+    "rule_note": "window starts lookback_s before the first episode of the latest chain of episodes; cutoff fixed when the incident was opened",
+    "investigation_started_at": "2026-11-28T16:59:03.595Z"
+  }
+}
