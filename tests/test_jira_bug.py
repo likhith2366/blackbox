@@ -56,9 +56,9 @@ def caller_run():
 def test_diagnosis_ticket_names_owner_change_evidence_fix_and_related_ticket():
     t = jira_bug.build("b~retry", caller_run(), INC, None, "DEMO")
     md = jira_bug.to_markdown(t)
-    assert t["diagnosed"] and t["labels"] == ["blackbox", "blackbox-diagnosis"]
-    assert t["summary"].startswith("[BlackBox] payment-svc error_rate > 0.1 for 15s: caused by checkout-svc")
-    assert "deploy:d-2" in t["summary"] and "commit:c0ffee1" in t["summary"]
+    assert t["diagnosed"] and t["labels"] == ["blackbox", "blackbox-diagnosis", "sev2"]
+    assert t["summary"] == ("[SEV2] payment-svc: requests failing — caused by checkout-svc 1.9.0 release "
+                            "(retry transient payment failures in shared client)")
     assert "DEFAULT_TIMEOUT_MS: 2000 -> 250" in md and "MAX_RETRIES: 1 -> 4" in md
     assert "VERSION" not in md.split("## Change that caused it")[1].split("##")[0]
     assert "log:dup" in md and "IntegrityError: duplicate order_id" in md      # effect record from the causal check
@@ -78,7 +78,7 @@ def test_downstream_stop_is_filed_against_the_stopped_service_without_a_rollback
             "s1 supported: change=- mechanism=['log:stop'] effect=['log:stop', 'log:to'] timing=n/a")
     t = jira_bug.build("b~stop", o, INC, None, "DEMO")
     md = jira_bug.to_markdown(t)
-    assert "caused by payment-svc" in t["summary"]
+    assert t["summary"] == "[SEV1] payment-svc: requests failing — caused by payment-svc stopped by an operator"
     assert "Restore payment-svc" in md and "Roll back" not in md
     assert "no code or deployment change involved" in md
     assert "log:to" in md and t["related"] == []
@@ -90,15 +90,28 @@ def test_abstained_run_is_filed_without_a_cause():
     t = jira_bug.build("b~abst", o, INC, None, "DEMO")
     md = jira_bug.to_markdown(t)
     assert not t["diagnosed"] and t["labels"][1] == "blackbox-inconclusive"
-    assert t["summary"].endswith("no reliable root cause identified")
+    assert t["summary"] == "[SEV2] payment-svc: requests failing — cause not identified yet"
     assert "Suggested fix" not in md and "Root cause" not in md and "checkout-svc" not in md
     assert "Next check: check the pool metrics" in md and t["related"] == []
 
 
-def test_related_tickets_are_limited_to_the_project():
+def test_related_tickets_keep_keys_as_written():
+    # a renamed project still answers to its old keys; filing resolves them and drops keys that do not exist
     cited = [rec("commit:1", "commits", "checkout-svc", "", "OPS-4: bump", "commit 1\nOPS-4: bump"),
              rec("commit:2", "commits", "checkout-svc", "", "DEMO-12: notes", "commit 2\nDEMO-12: notes")]
-    assert jira_bug.related_tickets(cited, "DEMO") == ["DEMO-12"]
+    assert jira_bug.related_tickets(cited) == ["OPS-4", "DEMO-12"]
+
+
+def test_a_restart_with_changed_settings_is_named_in_the_title():
+    d = rec("deploy:d-9", "deployments", "payment-svc", "2026-11-28T16:46:23Z", "deployment of payment-svc 2.4.1",
+            "deployment d-9 ... status=succeeded (same build as the previous deployment) settings changed vs the "
+            "previous deployment of this service: PAYMENT_DB_POOL_SIZE: (not set) -> 1", "2.4.1")
+    o = run("diagnosis", [{"rank": 1, "component": "payment-svc", "mechanism": "pool size 1", "confidence": "medium",
+                           "evidence_ids": ["deploy:d-9"]}], [d])
+    inc = {**INC, "alert": {**INC["alert"], "signal": "db_pool_wait_p95_ms"}}
+    t = jira_bug.build("b~pool", o, inc, None)
+    assert t["summary"] == ("[SEV3] payment-svc: waiting for database connections — caused by payment-svc restarted "
+                            "with PAYMENT_DB_POOL_SIZE=1")
 
 
 def test_adf_is_valid_shape():
@@ -123,10 +136,15 @@ class FakeFiler(jira_bug.JiraFiler):
         self.calls.append((method, path, body))
         if path.startswith("/rest/api/3/project/"):
             return {"issueTypes": [{"name": "Task", "id": "1"}, {"name": "Bug", "id": "2"}]}
+        if path == "/rest/api/3/issueLinkType":
+            return {"issueLinkTypes": [{"name": "Relates"}, {"name": "Causes"}]}
+        if path.startswith("/rest/api/3/issue/") and method == "GET":
+            k = path.split("/")[-1].split("?")[0]
+            if k in self.missing:
+                raise RuntimeError("HTTP 404")
+            return {"key": k.replace("DEMO-", "SHOP-")}          # a renamed project resolves old keys
         if path == "/rest/api/3/issue":
             return {"key": "DEMO-67"}
-        if path == "/rest/api/3/issueLink" and body["outwardIssue"]["key"] in self.missing:
-            raise RuntimeError("HTTP 404")
         return {}
 
 
@@ -135,7 +153,9 @@ def test_filer_creates_a_bug_and_links_the_related_ticket():
     res = f.file(jira_bug.build("b~retry", caller_run(), INC, None, "DEMO"))
     create = next(b for m, p, b in f.calls if p == "/rest/api/3/issue")
     assert create["fields"]["issuetype"] == {"id": "2"} and create["fields"]["labels"][0] == "blackbox"
-    assert res["key"] == "DEMO-67" and res["linked"] == ["DEMO-9"] and res["url"].endswith("/browse/DEMO-67")
+    assert res["key"] == "DEMO-67" and res["linked"] == ["SHOP-9"] and res["url"].endswith("/browse/DEMO-67")
+    link = next(b for m, p, b in f.calls if p == "/rest/api/3/issueLink")
+    assert link["type"]["name"] == "Causes" and link["inwardIssue"]["key"] == "SHOP-9" and link["outwardIssue"]["key"] == "DEMO-67"
     assert all(m in ("GET", "POST") for m, _, _ in f.calls)
 
 
@@ -159,7 +179,7 @@ def test_api_files_each_run_once_and_never_touches_the_run_directory(tmp_path, m
     monkeypatch.setattr(jira_bug, "JiraFiler", lambda: made.append(FakeFiler()) or made[-1])
     c = TestClient(server.app)
     pv = c.get("/api/runs/batch~retry/jira").json()
-    assert pv["configured"] and pv["filed"] is None and "caused by checkout-svc" in pv["summary"]
+    assert pv["configured"] and pv["filed"] is None and "caused by checkout-svc 1.9.0 release" in pv["summary"]
     assert "never read" not in json.dumps(pv)
     first = c.post("/api/runs/batch~retry/jira").json()
     second = c.post("/api/runs/batch~retry/jira").json()

@@ -176,7 +176,9 @@ def suggested_fix(report: dict, seen: list[dict], cited: list[dict]) -> list[str
     return out
 
 
-def related_tickets(cited: list[dict], project: Optional[str]) -> list[str]:
+def related_tickets(cited: list[dict], project: Optional[str] = None) -> list[str]:
+    """Ticket keys named in the cited change records (and cited tickets). Keys are kept as written: a project whose
+    key was renamed still answers to its old keys, and filing resolves each key and drops any that does not exist."""
     keys = []
     for r in cited:
         if r.get("source") == "commits":
@@ -184,8 +186,60 @@ def related_tickets(cited: list[dict], project: Optional[str]) -> list[str]:
             keys += TICKET_KEY.findall(text)
         if (r.get("evidence_id") or "").startswith("jira:"):
             keys.append(r["evidence_id"].split(":", 1)[1])
-    keys = [k for k in dict.fromkeys(keys) if not project or k.startswith(project + "-")]
-    return keys
+    return list(dict.fromkeys(keys))
+
+
+# ------------------------------------------------------------------ the title, as an engineer would write it
+SYMPTOM = {"error_rate": "requests failing", "latency_p95_ms": "slow responses", "latency_p50_ms": "slow responses",
+           "db_query_p95_ms": "slow database queries", "db_pool_wait_p95_ms": "waiting for database connections"}
+
+
+def _signal(alert: dict) -> str:
+    return alert.get("signal") or (alert.get("condition") or "").split(" ")[0]
+
+
+def severity(alert: dict, cited: list[dict]) -> str:
+    """SEV1: a service is down or most requests fail. SEV2: a share of requests fail. SEV3: slowness only."""
+    signal, value = _signal(alert), alert.get("observed_value")
+    stopped = any(r.get("source") == "logs" and STOP_WORDS.search((r.get("title") or "") + " " + (r.get("content") or ""))
+                  for r in cited)
+    if signal == "error_rate":
+        return "SEV1" if stopped or (isinstance(value, (int, float)) and value >= 0.5) else "SEV2"
+    return "SEV3"
+
+
+def _cause_phrase(top: dict, cited: list[dict], related: list[str]) -> str:
+    comp = top.get("component", "")
+    for d in [r for r in cited if r.get("source") == "deployments"]:
+        m = re.search(r"settings changed vs the previous deployment of this service: (.+)$", d.get("content") or "")
+        if m:
+            changes = [re.sub(r"^(\S+): \S.* -> (.+)$", r"\1=\2", c.strip()) for c in m.group(1).split(";")]
+            return f"{d.get('service')} restarted with {', '.join(changes)}"
+    commits = [r for r in cited if r.get("source") == "commits"]
+    deploys = [r for r in cited if r.get("source") == "deployments"]
+    what = ""
+    if commits:
+        what = TICKET_KEY.sub("", commits[0].get("title") or "").strip(" :-")
+    if deploys:
+        d = deploys[0]
+        return f"{d.get('service')} {d.get('version')} release" + (f" ({what})" if what else "")
+    if commits:
+        return f"{comp} change: {what}"
+    if any(r.get("source") == "logs" and STOP_WORDS.search((r.get("title") or "") + " " + (r.get("content") or ""))
+           for r in cited if r.get("service") and r.get("service") in comp):
+        by_op = any("operator" in (r.get("content") or "") for r in cited)
+        return f"{comp} stopped" + (" by an operator" if by_op else "")
+    return f"{comp}: {_short(top.get('mechanism'), 70)}"
+
+
+def title(alert: dict, top: dict, cited: list[dict], related: list[str], diagnosed: bool) -> str:
+    svc = alert.get("service", "?")
+    sig = _signal(alert)
+    symptom = f"{svc}: {SYMPTOM.get(sig, (sig or 'alert').replace('_', ' ') + ' high')}"
+    sev = severity(alert, cited)
+    if not diagnosed:
+        return f"[{sev}] {symptom} — cause not identified yet"
+    return _short(f"[{sev}] {symptom} — caused by {_cause_phrase(top, cited, related)}", 250)
 
 
 def build(run_id: str, output: dict, incident: Optional[dict], provenance: Optional[dict] = None,
@@ -203,16 +257,12 @@ def build(run_id: str, output: dict, incident: Optional[dict], provenance: Optio
         for i in re.findall(r"'([^']+)'", gate):
             if i in by_id and by_id[i] not in cited and len(cited) < 12:
                 cited.append(by_id[i])
-    symptom = f"{alert.get('service', '?')} {alert.get('condition', alert.get('signal', ''))}".strip()
-    if diagnosed:
-        summary = f"[BlackBox] {symptom}: caused by {top.get('component')}"
-        chg = [r["evidence_id"] for r in cited if r.get("source") in ("deployments", "commits")]
-        if chg:
-            summary += f" ({', '.join(chg[:2])})"
-    else:
-        summary = f"[BlackBox] {symptom}: no reliable root cause identified"
+    related_keys = related_tickets(cited)
+    summary = title(alert, top, cited, related_keys, bool(diagnosed))
     sections: list[dict] = []
     sections.append({"title": "Problem", "kind": "kv", "content": [
+        ("Severity", f"{severity(alert, cited)} (SEV1: service down or most requests failing; SEV2: some requests "
+                     f"failing; SEV3: slowness)"),
         ("Alert", f"{alert.get('title', '')} — {alert.get('condition', '')}"),
         ("Service alerting", alert.get("service", "?")),
         ("Fired at", alert.get("fired_at", "?")),
@@ -259,10 +309,10 @@ def build(run_id: str, output: dict, incident: Optional[dict], provenance: Optio
                                                                        if rep.get("next_check") else [])
     if open_q:
         sections.append({"title": "Open questions", "kind": "bullets", "content": open_q})
-    related = related_tickets(cited, project)
+    related = related_keys
     if related:
-        sections.append({"title": "Related ticket", "kind": "bullets",
-                         "content": [f"{k} — named in the cited change" for k in related]})
+        sections.append({"title": "Change ticket", "kind": "bullets",
+                         "content": [f"{k} — named in the cited change; linked as \"causes\" this incident" for k in related]})
     prov = provenance or {}
     cfg = output.get("config") or {}
     sections.append({"title": "Provenance", "kind": "kv", "content": [
@@ -271,7 +321,8 @@ def build(run_id: str, output: dict, incident: Optional[dict], provenance: Optio
         ("Model", f"{cfg.get('model', '?')} (digest {str(prov.get('model_digest') or '?')[:12]})"),
         ("Note", "Filed from a BlackBox investigation at a user's request. Automated analysis; review before acting."),
     ]})
-    labels = ["blackbox", "blackbox-diagnosis" if diagnosed else "blackbox-inconclusive"]
+    labels = ["blackbox", "blackbox-diagnosis" if diagnosed else "blackbox-inconclusive",
+              severity(alert, cited).lower()]
     return {"summary": _short(summary, 250), "labels": labels, "related": related, "sections": sections,
             "diagnosed": bool(diagnosed)}
 
@@ -334,7 +385,8 @@ class JiraFiler:
                  project: Optional[str] = None):
         self.base = (base_url or setting("JIRA_BASE_URL")).rstrip("/")
         self._email, self._token = email or setting("JIRA_EMAIL"), token or setting("JIRA_API_TOKEN")
-        self.project = project or setting("JIRA_PROJECT") or None
+        # incidents go to their own project (JIRA_INCIDENT_PROJECT), like an incident queue separate from feature work
+        self.project = project or setting("JIRA_INCIDENT_PROJECT") or setting("JIRA_PROJECT") or None
 
     @property
     def configured(self) -> bool:
@@ -365,11 +417,18 @@ class JiraFiler:
             "project": {"key": self.project}, "issuetype": {"id": issue_type}, "summary": t["summary"],
             "description": to_adf(t), "labels": t["labels"]}})
         key, linked = created["key"], []
+        try:
+            names = {x["name"] for x in self._req("GET", "/rest/api/3/issueLinkType").get("issueLinkTypes", [])}
+        except RuntimeError:
+            names = set()
+        link_type = "Causes" if "Causes" in names else "Relates"
         for k in t["related"]:
             try:
-                self._req("POST", "/rest/api/3/issueLink", {"type": {"name": "Relates"},
-                                                             "inwardIssue": {"key": key}, "outwardIssue": {"key": k}})
-                linked.append(k)
+                real = self._req("GET", f"/rest/api/3/issue/{k}?fields=summary")["key"]   # an old key resolves to its new one
+                # Jira reads a link as "<inwardIssue> <outward phrase> <outwardIssue>": "SHOP-9 causes INC-1"
+                self._req("POST", "/rest/api/3/issueLink", {"type": {"name": link_type},
+                                                             "inwardIssue": {"key": real}, "outwardIssue": {"key": key}})
+                linked.append(real)
             except RuntimeError:
                 pass                         # a named ticket that does not exist is left unlinked
         return {"key": key, "url": f"{self.base}/browse/{key}", "linked": linked,
