@@ -81,9 +81,13 @@ def diff_changes(content: str) -> list[tuple[str, list[str]]]:
 
 
 def _excerpt(r: dict) -> str:
-    """Title, plus the error/reason field of a structured log line when it has one."""
+    """Title, plus the error/reason field of a structured log line, or a metric's range."""
     title = r.get("title") or ""
     extra = ""
+    if r.get("source") == "metrics":
+        m = re.search(r"min=([\d.]+) max=([\d.]+)", r.get("content") or "")
+        if m:
+            extra = f"between {float(m.group(1)):g} and {float(m.group(2)):g} in the window"
     if r.get("source") == "logs":
         try:
             obj = json.loads(r.get("content") or "")
@@ -112,11 +116,14 @@ def _attr(rec: dict, key: str) -> str:
 
 
 def _previous_deployment(seen: list[dict], deploy: dict) -> Optional[dict]:
+    """The deployment of the same service immediately before this one (as seen in the evidence)."""
     svc, t = deploy.get("service"), deploy.get("event_time") or ""
     earlier = [r for r in seen if r.get("source") == "deployments" and r.get("service") == svc
-               and (r.get("event_time") or "") < t and r.get("version") != deploy.get("version")
-               and "status=succeeded" in (r.get("content") or "")]
+               and (r.get("event_time") or "") < t and "status=succeeded" in (r.get("content") or "")]
     return max(earlier, key=lambda r: r.get("event_time") or "") if earlier else None
+
+
+_SETTINGS = re.compile(r"settings changed vs the previous deployment of this service: (.+)$")
 
 
 _LEAK = re.compile(r"possible resource leak in (?P<path>\S+), function (?P<fn>\w+): the added line `(?P<exit>[^`]+)` "
@@ -149,19 +156,24 @@ def suggested_fix(report: dict, seen: list[dict], cited: list[dict]) -> list[str
                        f"{m['fn']} ({m['path']} line {m['line']}), or move the release into a `finally:` block "
                        f"(from the automated code check on {cid}).")
     for d in [r for r in cited if r.get("source") == "deployments"]:
+        settings = _SETTINGS.search(d.get("content") or "")
+        if settings:
+            undo = [re.sub(r"^(\S+): (.+?) -> .+$", r"\1 back to \2", c.strip()) for c in settings.group(1).split(";")]
+            out.append(f"Undo the settings change made by {d['evidence_id']}: set {', '.join(undo)}, then restart "
+                       f"{d.get('service')} (same build; no code change is involved).")
+            continue
         prev = _previous_deployment(seen, d)
-        if prev:
+        if prev and prev.get("version") != d.get("version"):
             out.append(f"Roll back {d.get('service')} from {d.get('version')} ({d['evidence_id']}) to "
-                       f"{prev.get('version')}, the previous deployment seen in the evidence ({prev['evidence_id']}, "
+                       f"{prev.get('version')}, the deployment before it ({prev['evidence_id']}, "
                        f"build {_attr(prev, 'build') or '?'}).")
-        else:
+        elif not prev:
             out.append(f"Roll back {d.get('service')} to the version deployed before {d.get('version')} "
                        f"({d['evidence_id']}).")
     for c in [r for r in cited if r.get("source") == "commits"]:
-        ch = diff_changes(c.get("content") or "")
-        what = "; ".join(f"{p} ({', '.join(x[:3])}{', …' if len(x) > 3 else ''})" for p, x in ch)
+        files = ", ".join(p for p, _ in diff_changes(c.get("content") or ""))
         out.append(f"Revert or correct commit {c['evidence_id'].split(':', 1)[-1]} (\"{_short(c.get('title'), 90)}\")"
-                   + (f", which changed {what}." if what else "."))
+                   + (f" in {files}." if files else "."))
     for c in [r for r in cited if r.get("source") == "configs"]:
         out.append(f"Restore the previous value of the configuration in {c['evidence_id']} ({_short(c.get('title'), 80)}).")
     if not out and any(STOP_WORDS.search((r.get("content") or "") + " " + (r.get("title") or "")) for r in cited

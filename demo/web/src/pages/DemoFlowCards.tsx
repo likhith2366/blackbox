@@ -67,9 +67,7 @@ export function TrafficCard({ lock, disabled }: { lock: LockHolder | null; disab
         <Empty>No traffic generated in this control-API process yet.</Empty>
       )}
       {last && last.status !== 200 && <HttpResult o={last} />}
-      <p className="hint">
-        Each request is a real POST /orders from demo/loadgen.py (seeded order stream). Counts are client-side results.
-      </p>
+
     </Card>
   )
 }

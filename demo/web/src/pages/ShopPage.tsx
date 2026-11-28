@@ -5,7 +5,7 @@ import { CATALOG, MAX_QTY, lineAmount, money, type Product } from '../lib/catalo
 import { fmtMs, isOk, type HttpOutcome } from '../lib/http'
 import { usePoll } from '../lib/usePoll'
 import { RawBody, StatusBadge } from '../components/HttpResult'
-import { Card, Empty, Notice, Pill, Spinner } from '../components/ui'
+import { Card, Empty, Notice, Spinner } from '../components/ui'
 
 type Cart = Record<string, number>
 
@@ -47,7 +47,6 @@ function ProductCard({ p, qty, setQty }: { p: Product; qty: number; setQty: (n: 
           .join('')}
       </div>
       <h3>{p.name}</h3>
-      <div className="product-sku mono">{p.sku}</div>
       <div className="product-price">{money(p.price)}</div>
       {qty === 0 ? (
         <button className="btn" onClick={() => setQty(1)}>
@@ -62,38 +61,53 @@ function ProductCard({ p, qty, setQty }: { p: Product; qty: number; setQty: (n: 
 
 function CheckoutHealth() {
   const { outcome } = usePoll(() => serviceHealth(CHECKOUT_BASE), 10000)
-  if (!outcome) return <Pill tone="neutral">checkout-svc: checking</Pill>
-  const body = outcome.bodyJson as { status?: string; version?: string } | undefined
-  if (isOk(outcome) && body?.status === 'ok')
-    return (
-      <Pill tone="ok">
-        checkout-svc /health ok · v{body.version} · {fmtMs(outcome.durationMs)}
-      </Pill>
-    )
-  return <Pill tone="bad">checkout-svc /health: {outcome.kind === 'response' ? `HTTP ${outcome.status}` : 'unreachable'}</Pill>
+  const body = outcome?.bodyJson as { status?: string; version?: string } | undefined
+  const up = !!outcome && isOk(outcome) && body?.status === 'ok'
+  return (
+    <span className="store-status" title={up ? `checkout-svc v${body?.version}` : undefined}>
+      <span className="d" style={{ background: !outcome ? '#d0d5dd' : up ? '#12b76a' : '#f04438' }} />
+      {!outcome ? 'Checking store' : up ? 'Store online' : 'Store unavailable'}
+    </span>
+  )
+}
+
+function friendly(o: HttpOutcome): string {
+  if (isOk(o)) return 'Order placed — payment approved'
+  if (o.kind === 'client-timeout') return 'The store took too long to answer — please try again'
+  if (o.kind !== 'response') return 'The store is not reachable right now'
+  const body = o.bodyJson as { error?: string } | undefined
+  if (o.status !== undefined && o.status >= 500) return `Something went wrong on our side${body?.error ? ` (${body.error})` : ''} — please try again`
+  return `Order not accepted${body?.error ? `: ${body.error}` : ''}`
 }
 
 function AttemptRow({ a }: { a: Attempt }) {
   const o = a.outcome
-  const body = o?.bodyJson as { payment_id?: string } | undefined
+  const [open, setOpen] = useState(false)
+  const name = CATALOG.find((p) => p.sku === a.order.item)?.name ?? a.order.item
   return (
-    <li className="attempt">
-      <div className="attempt-head">
-        {o ? <StatusBadge o={o} /> : <Spinner label="waiting for checkout-svc" />}
-        {o && <span className="mono">{fmtMs(o.durationMs)}</span>}
-        <span className="mono strong">{a.order.order_id}</span>
-      </div>
-      <div className="attempt-meta">
-        <span>
-          {a.order.item} × {a.order.qty} = {money(a.order.amount)}
-        </span>
-        <span>customer {a.order.customer_id}</span>
-        {body?.payment_id && <span className="mono">payment_id {body.payment_id}</span>}
-        {o && <span className="muted">sent {new Date(o.startedAt).toLocaleTimeString()}</span>}
-      </div>
-      {o && <RawBody o={o} />}
-      {o?.kind === 'proxy-error' && (
-        <p className="hint">The 502 above came from the Vite dev proxy: checkout-svc did not accept the connection.</p>
+    <li className="order-line" style={{ flexWrap: 'wrap' }}>
+      <span className="what">
+        {name} × {a.order.qty}
+      </span>
+      <span className="muted">{money(a.order.amount)}</span>
+      <span style={{ flex: 1 }} />
+      {o ? (
+        <span className={isOk(o) ? 'status-ok' : 'status-bad'}>{friendly(o)}</span>
+      ) : (
+        <Spinner label="Placing order…" />
+      )}
+      {o && (
+        <button className="link" onClick={() => setOpen(!open)}>
+          {open ? 'hide details' : 'details'}
+        </button>
+      )}
+      {open && o && (
+        <div className="order-details" style={{ width: '100%' }}>
+          <div className="mono">
+            {a.order.order_id} · <StatusBadge o={o} /> · {fmtMs(o.durationMs)}
+          </div>
+          <RawBody o={o} />
+        </div>
       )}
     </li>
   )
@@ -101,7 +115,7 @@ function AttemptRow({ a }: { a: Attempt }) {
 
 export function ShopPage() {
   const [cart, setCart] = useState<Cart>({})
-  const [customerId, setCustomerId] = useState(() => String(1 + Math.floor(Math.random() * 20000)))
+  const [customerId] = useState(() => String(1 + Math.floor(Math.random() * 20000)))
   const [note, setNote] = useState('')
   const [attempts, setAttempts] = useState<Attempt[]>([])
   const [submitting, setSubmitting] = useState(false)
@@ -150,15 +164,7 @@ export function ShopPage() {
   return (
     <div className="shop-grid">
       <div className="shop-main">
-        <Card
-          title="Products"
-          aside={<Pill tone="info">demo catalog (static list)</Pill>}
-        >
-          <p className="hint">
-            The shop services expose no catalog, stock or pricing endpoint. These are the SKUs the demo system
-            already sends to checkout-svc; names and prices are display values used only to compute the order
-            amount. No stock levels are tracked by the backend.
-          </p>
+        <Card title="Products">
           <div className="products">
             {CATALOG.map((p) => (
               <ProductCard key={p.sku} p={p} qty={cart[p.sku] ?? 0} setQty={(n) => setQty(p.sku, n)} />
@@ -167,19 +173,19 @@ export function ShopPage() {
         </Card>
 
         <Card
-          title="Order results"
+          title="Your orders"
           aside={
             attempts.length > 0 && (
               <button className="link" onClick={() => setAttempts([])} disabled={submitting}>
-                clear
+                Clear
               </button>
             )
           }
         >
           {attempts.length === 0 ? (
-            <Empty>No orders sent yet. Each result shows the HTTP status, duration and body exactly as returned.</Empty>
+            <Empty>No orders yet.</Empty>
           ) : (
-            <ul className="attempts">
+            <ul className="attempts" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
               {attempts.map((a) => (
                 <AttemptRow key={a.order.order_id} a={a} />
               ))}
@@ -196,10 +202,7 @@ export function ShopPage() {
             <ul className="cart-lines">
               {lines.map((l) => (
                 <li key={l.p.sku}>
-                  <div>
-                    <div>{l.p.name}</div>
-                    <div className="mono muted small">{l.p.sku}</div>
-                  </div>
+                  <div>{l.p.name}</div>
                   <QtyStepper value={l.qty} onChange={(n) => setQty(l.p.sku, n)} label={`quantity of ${l.p.sku}`} />
                   <div className="mono right">{money(l.amount)}</div>
                 </li>
@@ -211,15 +214,6 @@ export function ShopPage() {
             </ul>
           )}
 
-          <label className="field">
-            <span>Customer id</span>
-            <input
-              inputMode="numeric"
-              value={customerId}
-              onChange={(e) => setCustomerId(e.target.value.replace(/[^0-9]/g, ''))}
-              aria-invalid={!cidValid}
-            />
-          </label>
           <label className="field">
             <span>Delivery note (optional)</span>
             <input value={note} maxLength={400} onChange={(e) => setNote(e.target.value)} placeholder="e.g. call on arrival" />
@@ -239,10 +233,7 @@ export function ShopPage() {
           >
             {submitting ? <Spinner label="Placing order…" /> : `Place order${lines.length > 1 ? 's' : ''} · ${money(total)}`}
           </button>
-          <p className="hint">
-            Sends a real <code>POST /orders</code> to checkout-svc per cart line (the service takes one item per
-            order). The page waits at most 20 s.
-          </p>
+          <p className="hint">Signed in as customer #{customerId}</p>
         </Card>
       </aside>
     </div>

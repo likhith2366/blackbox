@@ -290,9 +290,10 @@ CHAT_LOCK = threading.Lock()
 
 
 class ChatStart(BaseModel):
-    mode: str = "live_stack"            # live_stack | snapshot
+    mode: str = "live_stack"            # live_stack | snapshot | run (a saved investigation's evidence)
     alert: Optional[str] = None
     incident_id: Optional[str] = None
+    run_id: Optional[str] = None
 
 
 class ChatMessage(BaseModel):
@@ -314,12 +315,17 @@ def chat_start(req: ChatStart) -> dict:
         from blackbox.schemas import Incident
         inc_d, chat_timing = _open_live_incident(req.alert or "", with_timing=True)
         backend = load_live_stack(Incident(**inc_d))
+    elif req.mode == "run":
+        from blackbox.evidence.saved_run import SavedRunBackend
+        if not req.run_id:
+            raise HTTPException(400, "run_id is required for mode run")
+        backend = SavedRunBackend(_run_dir(req.run_id), SNAPSHOTS)
     elif req.mode == "snapshot":
         if not req.incident_id or not (SNAPSHOTS / req.incident_id / "incident.json").exists():
             raise HTTPException(404, f"unknown incident {req.incident_id}")
         backend = load_backend(req.incident_id, snapshot_root=SNAPSHOTS)
     else:
-        raise HTTPException(400, "mode must be live_stack or snapshot")
+        raise HTTPException(400, "mode must be live_stack, snapshot or run")
     sess = ChatSession(backend, cfg, title=backend.incident().alert.title)
     if req.mode == "live_stack":
         sess.incident_timing = chat_timing
@@ -742,3 +748,6 @@ def _reload_jobs() -> None:
 
 _reload_jobs()
 threading.Thread(target=_worker, daemon=True, name="gpu-job-worker").start()
+
+from blackbox.api.v2 import router as _v2  # noqa: E402  (simplified UI endpoints)
+app.include_router(_v2)

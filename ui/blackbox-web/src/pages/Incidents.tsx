@@ -1,0 +1,154 @@
+import { useState } from 'react'
+import { api } from '../api'
+import type { FiringAlert, ListItem } from '../api'
+import { ago, ErrorBox, link, Loading, Sev, splitTitle, StateChip, useLoad } from '../ui'
+
+function AlertRow({ a }: { a: FiringAlert }) {
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  const start = () => {
+    setBusy(true)
+    setErr(null)
+    api
+      .investigate(a.rule)
+      .then((r) => (window.location.hash = link.job(r.job_id)))
+      .catch((e: Error) => {
+        setErr(e.message)
+        setBusy(false)
+      })
+  }
+  return (
+    <div className="alert-card">
+      <span className={`pulse${a.firing ? '' : ' quiet'}`} />
+      <div>
+        <div style={{ fontWeight: 600 }}>
+          {a.service}: {a.symptom}
+        </div>
+        <div className="muted small">
+          {a.firing ? 'Firing' : 'Fired'} since {ago(a.since)} · {a.condition}
+        </div>
+        {err && <div className="error small" style={{ marginTop: 8 }}>{err}</div>}
+      </div>
+      <div className="spacer" />
+      <button className="btn primary" disabled={busy} onClick={start}>
+        {busy ? 'Starting…' : 'Investigate'}
+      </button>
+    </div>
+  )
+}
+
+function Item({ it }: { it: ListItem }) {
+  const { symptom, cause } = splitTitle(it.title)
+  return (
+    <a className="item" href={link.investigation(it.run_id)}>
+      <div className="item-top">
+        <Sev level={it.severity} />
+        <span className="item-title">{symptom}</span>
+        <StateChip state={it.state} />
+        {it.jira && <span className="chip neutral">{it.jira.key}</span>}
+        <span className="item-meta">{ago(it.when ?? it.saved_at)}</span>
+      </div>
+      <div className="item-cause">
+        {it.state === 'cause_found' && cause ? cause.replace(/^caused by /, 'Cause: ') : it.line}
+      </div>
+    </a>
+  )
+}
+
+const FILTERS = [
+  { key: 'all', label: 'All' },
+  { key: 'cause_found', label: 'Cause found' },
+  { key: 'attention', label: 'Needs attention' },
+] as const
+
+export function IncidentsPage() {
+  const alerts = useLoad(() => api.alerts(), [], 15000)
+  const jobs = useLoad(() => api.jobs(), [], 5000)
+  const [showAll, setShowAll] = useState(false)
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]['key']>('all')
+  const [limit, setLimit] = useState(12)
+  const list = useLoad(() => api.investigations(showAll), [showAll], 20000)
+
+  const running = (jobs.data ?? []).filter((j) => ['queued', 'running', 'waiting_gpu'].includes(j.status))
+  const items = (list.data ?? []).filter((i) =>
+    filter === 'all' ? true : filter === 'cause_found' ? i.state === 'cause_found' : i.state !== 'cause_found',
+  )
+
+  return (
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1>Incidents</h1>
+          <p className="sub">Alerts from the shop, and what BlackBox found when it investigated them.</p>
+        </div>
+      </div>
+
+      <div className="section">
+        <div className="section-title">Firing now</div>
+        {alerts.loading && !alerts.data ? (
+          <Loading what="alerts" />
+        ) : alerts.data && !alerts.data.monitoring ? (
+          <div className="empty">Monitoring is not running, so live alerts cannot be checked. Start the demo stack to see them here.</div>
+        ) : (alerts.data?.alerts.length ?? 0) === 0 ? (
+          <div className="empty">No alerts in the last 10 minutes. Everything looks healthy.</div>
+        ) : (
+          alerts.data!.alerts.map((a) => <AlertRow key={a.rule} a={a} />)
+        )}
+      </div>
+
+      {running.length > 0 && (
+        <div className="section">
+          <div className="section-title">Being investigated</div>
+          <div className="list">
+            {running.map((j) => (
+              <a key={j.job_id} className="item" href={link.job(j.job_id)}>
+                <div className="item-top">
+                  <div className="spinner" />
+                  <span className="item-title">Investigation in progress</span>
+                  <span className="item-meta">{j.status === 'waiting_gpu' ? 'waiting for the GPU' : j.status}</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="section">
+        <div className="section-title">
+          <span>Investigations</span>
+          <div className="tabs">
+            {FILTERS.map((f) => (
+              <button key={f.key} className={filter === f.key ? 'active' : ''} onClick={() => setFilter(f.key)}>
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {list.error && <ErrorBox>Could not load investigations: {list.error}</ErrorBox>}
+        {list.loading && !list.data ? (
+          <Loading what="investigations" />
+        ) : items.length === 0 ? (
+          <div className="empty">No investigations here yet.</div>
+        ) : (
+          <div className="list">
+            {items.slice(0, limit).map((it) => (
+              <Item key={it.run_id} it={it} />
+            ))}
+          </div>
+        )}
+        <div className="row" style={{ marginTop: 14 }}>
+          {items.length > limit && (
+            <button className="btn" onClick={() => setLimit(limit + 20)}>
+              Show more ({items.length - limit})
+            </button>
+          )}
+          <span className="spacer" />
+          <label className="muted small row" style={{ gap: 6, cursor: 'pointer' }}>
+            <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
+            Include evaluation runs
+          </label>
+        </div>
+      </div>
+    </div>
+  )
+}

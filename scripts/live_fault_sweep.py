@@ -24,20 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-ALERTS = [("checkout-svc", "error_rate", ">", 0.10, 15), ("checkout-svc", "latency_p95_ms", ">", 1500.0, 15)]
-# --alerts extended also watches common latency SLOs of both services (lower thresholds, held for 30 s)
-EXTENDED_ALERTS = ALERTS + [("payment-svc", "latency_p95_ms", ">", 1000.0, 30), ("checkout-svc", "latency_p95_ms", ">", 1000.0, 30),
-                            ("payment-svc", "error_rate", ">", 0.10, 15),
-                            # database health alerts (added after observing that some faults only show up there)
-                            ("payment-svc", "db_query_p95_ms", ">", 200.0, 30),
-                            ("payment-svc", "db_pool_wait_p95_ms", ">", 200.0, 30)]
-# --alerts relative: the standard user-facing alerts plus baseline-relative rules (no fixed DB thresholds): a metric
-# above 5x its own median of the 30 minutes before (ending 5 minutes earlier) and above an absolute floor, for 30 s.
-# The same rule is applied to every latency and database metric of both services; factor and floors were chosen
-# before the relative rules were first tested and are not fitted to any fault.
-RELATIVE_ALERTS = ALERTS + [(svc, m, "x>", 5.0, 30, floor) for svc in ("checkout-svc", "payment-svc")
-                            for m, floor in (("latency_p95_ms", 300.0), ("db_query_p95_ms", 50.0),
-                                             ("db_pool_wait_p95_ms", 50.0)) if svc == "payment-svc" or m == "latency_p95_ms"]
+# alert rules live in blackbox/evidence/alert_rules.py (shared with the UI); the relative rules' factor and floors
+# were chosen before they were first tested and are not fitted to any fault
+from blackbox.evidence.alert_rules import EXTENDED as EXTENDED_ALERTS, RELATIVE as RELATIVE_ALERTS, STANDARD as ALERTS  # noqa: E402
 FAULTS = ["retry-policy", "index-migration", "endpoint-port", "payment-stop", "pool-override", "pool-fastpath"]
 
 

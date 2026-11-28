@@ -22,7 +22,7 @@ export default function App() {
             <span className="logo" aria-hidden="true">DS</span>
             <span className="brand-text">
               <span className="brand-name">Demo Shop</span>
-              <span className="brand-sub">checkout-svc → payment-svc → SQLite</span>
+              <span className="brand-sub">Everyday goods, delivered</span>
             </span>
           </a>
           <nav className="tabs" aria-label="pages">
@@ -42,16 +42,12 @@ export default function App() {
           <div className="operator-strip">
             <div className="topbar-inner">
               <span className="operator-tag">Operator</span>
-              Local demo controls · changes the running demo · not visible to BlackBox
+              Break and repair the shop for a demonstration · BlackBox cannot see this page
             </div>
           </div>
         )}
       </header>
       <main className="content">{route === 'shop' ? <ShopPage /> : <ControlsPage />}</main>
-      <footer className="foot">
-        Local demo UI · talks only to checkout-svc (18101), payment-svc /health (18102) and the demo control API
-        (8710) through the dev-server proxy · separate from BlackBox
-      </footer>
     </div>
   )
 }

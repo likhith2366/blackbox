@@ -8,13 +8,12 @@ import {
   controlReset,
   controlState,
   isScenarioCapture,
-  serviceHealth,
 } from '../lib/api'
 import type { ControlHealth, ControlState, FaultInfo, LockHolder } from '../lib/api'
-import { errorText, fmtMs, isOk, type HttpOutcome } from '../lib/http'
+import { errorText, isOk, type HttpOutcome } from '../lib/http'
 import { usePoll } from '../lib/usePoll'
-import { HttpResult } from '../components/HttpResult'
-import { Card, Empty, Notice, Pill, Spinner } from '../components/ui'
+import { StatusBadge } from '../components/HttpResult'
+import { Card, Empty, Notice, Spinner } from '../components/ui'
 import { DemoIncidentCard, TrafficCard } from './DemoFlowCards'
 
 const SERVICES: { name: string; base: string; port: number }[] = [
@@ -32,88 +31,11 @@ function ControlApiDown({ o }: { o: HttpOutcome }) {
 }
 
 function LockBanner({ lock }: { lock: LockHolder | null }) {
-  if (!lock) return <Pill tone="ok">demo lock free</Pill>
+  if (!lock) return null
   return (
     <Notice tone="warn" title={isScenarioCapture(lock) ? 'Scenario capture running' : 'Demo lock held'}>
       {lock.owner} (pid {lock.pid}) since {lock.started}. Inject and reset are refused until it is released.
     </Notice>
-  )
-}
-
-function DirectHealth({ base }: { base: string }) {
-  const { outcome } = usePoll(() => serviceHealth(base), 5000)
-  if (!outcome) return <Spinner />
-  const b = outcome.bodyJson as { status?: string; version?: string } | undefined
-  if (isOk(outcome) && b?.status === 'ok')
-    return (
-      <Pill tone="ok">
-        ok · v{b.version} · {fmtMs(outcome.durationMs)}
-      </Pill>
-    )
-  return <Pill tone="bad">{outcome.kind === 'response' ? `HTTP ${outcome.status}` : 'no answer'}</Pill>
-}
-
-function HealthPanel({
-  health,
-  loading,
-  refresh,
-  nonce,
-}: {
-  health: HttpOutcome | null
-  loading: boolean
-  refresh: () => void
-  nonce: number
-}) {
-  const body = health && isOk(health) ? (health.bodyJson as ControlHealth) : null
-  return (
-    <Card
-      title="Service health"
-      aside={
-        <button className="btn btn-small" onClick={refresh} disabled={loading}>
-          {loading ? <Spinner /> : 'Refresh'}
-        </button>
-      }
-    >
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Service</th>
-            <th>Via control API</th>
-            <th>Direct GET /health</th>
-          </tr>
-        </thead>
-        <tbody>
-          {SERVICES.map((s) => {
-            const v = body?.services?.[s.name]
-            return (
-              <tr key={s.name}>
-                <td>
-                  <div>{s.name}</div>
-                  <div className="mono muted small">127.0.0.1:{s.port}</div>
-                </td>
-                <td>
-                  {!health ? (
-                    <Spinner />
-                  ) : !body ? (
-                    <span className="muted">unavailable</span>
-                  ) : v ? (
-                    <Pill tone="ok">
-                      {v.status} · v{v.version}
-                    </Pill>
-                  ) : (
-                    <Pill tone="bad">no /health answer</Pill>
-                  )}
-                </td>
-                <td>
-                  <DirectHealth key={`${s.name}-${nonce}`} base={s.base} />
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-      <p className="hint">Both columns are live: refreshed every 5 s.</p>
-    </Card>
   )
 }
 
@@ -132,6 +54,19 @@ function Elapsed({ since }: { since: number }) {
   return <span className="mono">{((now - since) / 1000).toFixed(0)} s</span>
 }
 
+const FRIENDLY: Record<string, string> = {
+  'retry-policy': 'Aggressive retries in checkout',
+  'pool-fastpath': 'Connection leak in payments',
+  'index-migration': 'Drop a database index',
+  'endpoint-port': 'Wrong payment address in checkout',
+  'payment-stop': 'Stop the payment service',
+  'pool-override': 'Shrink the payment database pool',
+  'h-payment-currency-log': 'Harmless log change (no fault)',
+  'h-checkout-qty-limit': 'Harmless quantity limit (no fault)',
+  'h-checkout-item-log': 'Harmless log change (no fault)',
+  'ops-analyze': 'Routine database maintenance (no fault)',
+}
+
 export function ControlsPage() {
   const health = usePoll(controlHealth, 5000)
   const state = usePoll(controlState, 5000)
@@ -139,8 +74,6 @@ export function ControlsPage() {
   const [selected, setSelected] = useState<string>('')
   const [busy, setBusy] = useState<{ label: string; since: number } | null>(null)
   const [actions, setActions] = useState<ActionRecord[]>([])
-  // bumped after every control action so the direct /health column re-polls immediately
-  const [healthNonce, setHealthNonce] = useState(0)
 
   const hb = health.outcome && isOk(health.outcome) ? (health.outcome.bodyJson as ControlHealth) : null
   const lock = hb?.lock ?? null
@@ -149,75 +82,55 @@ export function ControlsPage() {
   const apiDown = health.outcome && !isOk(health.outcome) ? health.outcome : null
 
   async function run(label: string, call: () => Promise<HttpOutcome>) {
-    if (!window.confirm(`${label}?\n\nThis changes the running local demo (real commit/build/deploy or operator action).`))
-      return
+    if (!window.confirm(`${label}?
+
+This changes the running demo shop.`)) return
     const id = Date.now()
     setBusy({ label, since: id })
     setActions((xs) => [{ id, label }, ...xs])
     const outcome = await call()
     setActions((xs) => xs.map((x) => (x.id === id ? { ...x, outcome } : x)))
     setBusy(null)
-    setHealthNonce((n) => n + 1)
     void health.refresh()
     void state.refresh()
   }
 
-  // The lock is enforced by the control API (409); the buttons stay usable so its answer is shown verbatim.
   const disabled = !!busy || !!apiDown
+  const applied = st?.applied_since_reset ?? []
 
   return (
     <div className="controls">
-      <Notice tone="info" title="Local demo controls">
-        Operator-only area for the local demo (demo/control_api.py on 127.0.0.1:8710). Fault ids are shown only
-        here; nothing on this page is sent to BlackBox.
-      </Notice>
-
       {apiDown && <ControlApiDown o={apiDown} />}
       {hb && <LockBanner lock={lock} />}
 
-      <div className="controls-grid">
-        <HealthPanel
-          health={health.outcome}
-          loading={health.loading}
-          nonce={healthNonce}
-          refresh={() => {
-            setHealthNonce((n) => n + 1)
-            void health.refresh()
-          }}
-        />
+      <Card title="Shop status">
+        <div className="actions" style={{ gap: 18 }}>
+          {SERVICES.map((s) => {
+            const v = hb?.services?.[s.name]
+            return (
+              <span key={s.name} className="store-status" style={{ fontSize: 14 }}>
+                <span className="d" style={{ background: !health.outcome ? '#d0d5dd' : v ? '#12b76a' : '#f04438' }} />
+                {s.name} {v ? `v${v.version}` : !health.outcome ? '' : 'down'}
+              </span>
+            )
+          })}
+          <span style={{ flex: 1 }} />
+          <span className="muted small">
+            {applied.length === 0
+              ? 'Healthy: nothing broken'
+              : `Broken now: ${applied.map((a) => FRIENDLY[a.fault_id] ?? a.fault_id).join(', ')}`}
+          </span>
+        </div>
+      </Card>
 
-        <Card title="Applied since last reset">
-          {!state.outcome ? (
-            <Spinner label="loading" />
-          ) : !st ? (
-            <Empty>Unavailable ({errorText(state.outcome) ?? `HTTP ${state.outcome.status}`}).</Empty>
-          ) : st.applied_since_reset.length === 0 ? (
-            <Empty>Nothing applied since the last reset (controller record).</Empty>
-          ) : (
-            <ul className="applied">
-              {st.applied_since_reset.map((a, i) => (
-                <li key={i}>
-                  <span className="mono strong">{a.fault_id}</span>
-                  <span className="muted small">{a.at}</span>
-                  {a.commit && <span className="mono small">commit {a.commit.slice(0, 7)}</span>}
-                  {a.deployments && a.deployments.length > 0 && (
-                    <span className="mono small">{a.deployments.join(', ')}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </div>
-
-      <Card title="Inject / reset">
+      <Card title="Break something">
         {!faults.outcome ? (
-          <Spinner label="loading supported faults" />
+          <Spinner label="loading" />
         ) : !faultList ? (
-          <Empty>Supported faults unavailable ({errorText(faults.outcome) ?? `HTTP ${faults.outcome.status}`}).</Empty>
+          <Empty>Unavailable ({errorText(faults.outcome) ?? `HTTP ${faults.outcome.status}`}).</Empty>
         ) : (
           <fieldset className="faults" disabled={disabled}>
-            <legend className="sr-only">Supported faults</legend>
+            <legend className="sr-only">Faults</legend>
             {faultList.map((f) => (
               <label key={f.fault_id} className={`fault ${selected === f.fault_id ? 'fault-selected' : ''}`}>
                 <input
@@ -228,7 +141,7 @@ export function ControlsPage() {
                   onChange={() => setSelected(f.fault_id)}
                 />
                 <span>
-                  <span className="mono strong">{f.fault_id}</span> <Pill tone="neutral">{f.kind}</Pill>
+                  <span className="strong">{FRIENDLY[f.fault_id] ?? f.fault_id}</span>
                   <span className="fault-desc">{f.description}</span>
                 </span>
               </label>
@@ -240,12 +153,12 @@ export function ControlsPage() {
             className="btn btn-danger"
             data-testid="inject"
             disabled={disabled || !selected}
-            onClick={() => void run(`inject ${selected}`, () => controlInject(selected))}
+            onClick={() => void run(`Break: ${FRIENDLY[selected] ?? selected}`, () => controlInject(selected))}
           >
-            Inject selected fault
+            Break it
           </button>
-          <button className="btn" data-testid="reset" disabled={disabled} onClick={() => void run('reset to healthy baseline', controlReset)}>
-            Reset to healthy baseline
+          <button className="btn" data-testid="reset" disabled={disabled} onClick={() => void run('Repair everything (reset to healthy)', controlReset)}>
+            Repair everything
           </button>
           {busy && (
             <span className="busy">
@@ -253,45 +166,34 @@ export function ControlsPage() {
             </span>
           )}
         </div>
-        <p className="hint">
-          Inject and reset make real commits, builds and deploys, so they can take tens of seconds. While a scenario
-          capture holds the demo lock the control API answers 409 and the message is shown below.
-        </p>
-      </Card>
-
-      <div className="controls-grid">
-        <TrafficCard lock={lock} disabled={!!apiDown} />
-        <DemoIncidentCard disabled={!!busy || !!apiDown} />
-      </div>
-
-      <Card title="Control actions (this session)">
-        {actions.length === 0 ? (
-          <Empty>No control actions yet.</Empty>
-        ) : (
-          <ul className="attempts">
-            {actions.map((a) => (
+        {actions.length > 0 && (
+          <ul className="attempts" style={{ marginTop: 14 }}>
+            {actions.slice(0, 5).map((a) => (
               <li key={a.id} className="attempt">
                 <div className="attempt-head">
                   <span className="strong">{a.label}</span>
                   <span className="muted small">{new Date(a.id).toLocaleTimeString()}</span>
+                  {a.outcome ? <StatusBadge o={a.outcome} /> : <Spinner label="waiting for control API" />}
                 </div>
-                {a.outcome ? (
-                  <>
-                    {a.outcome.status === 409 && (
-                      <Notice tone="warn" title="Refused by the control API">
-                        {errorText(a.outcome)}
-                      </Notice>
-                    )}
-                    <HttpResult o={a.outcome} />
-                  </>
-                ) : (
-                  <Spinner label="waiting for control API" />
+                {a.outcome?.status === 409 && (
+                  <Notice tone="warn" title="Refused">
+                    {errorText(a.outcome)}
+                  </Notice>
                 )}
               </li>
             ))}
           </ul>
         )}
       </Card>
+
+      <TrafficCard lock={lock} disabled={!!apiDown} />
+
+      <details style={{ marginTop: 16 }}>
+        <summary className="muted small" style={{ cursor: 'pointer' }}>Advanced: evaluation snapshots</summary>
+        <div style={{ marginTop: 12 }}>
+          <DemoIncidentCard disabled={!!busy || !!apiDown} />
+        </div>
+      </details>
     </div>
   )
 }

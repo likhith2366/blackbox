@@ -1,0 +1,153 @@
+"""API for the simplified UI: alerts firing now, investigations in plain language, one-click investigate.
+
+Everything here reuses the existing machinery (live_incident, the job queue, the summary built from saved runs);
+it adds no investigation logic.
+"""
+from __future__ import annotations
+
+import json
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Optional
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
+router = APIRouter(prefix="/api/v2")
+
+
+def _srv():
+    from blackbox.api import server
+    return server
+
+
+def _jira_record(run_id: str) -> Optional[dict]:
+    p = _srv()._jira_record_path(run_id)
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def _is_eval(rel: tuple[str, ...]) -> bool:
+    """Evaluation and experiment batches (snapshot incidents), hidden unless asked for."""
+    return not (rel[0].startswith("live_") or rel[0] == "ui_jobs" or rel[0].startswith("rehearsal"))
+
+
+@router.get("/investigations")
+def investigations(all: bool = False) -> list[dict]:
+    from blackbox.reporting.summary import summarize
+    srv = _srv()
+    items = []
+    for p in srv.RUNS.rglob("output.json"):
+        rel = p.relative_to(srv.RUNS).parts
+        if rel[0].startswith(("_", "jira_filed")) or "snapshot_root" in rel or (not all and _is_eval(rel)):
+            continue
+        run_id = srv._run_id(p)
+        try:
+            s = summarize(run_id, p.parent, srv.SNAPSHOTS, _jira_record(run_id))
+        except Exception:                      # an unreadable or partial run is skipped, not shown broken
+            continue
+        if s.get("hidden"):
+            continue
+        s["saved_at"] = datetime.fromtimestamp(p.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        items.append({k: s.get(k) for k in ("run_id", "state", "title", "severity", "when", "saved_at", "what_failed",
+                                            "cause", "line", "live", "jira", "duration_s")})
+    return sorted(items, key=lambda s: s.get("when") or s["saved_at"], reverse=True)
+
+
+@router.get("/investigations/{run_id}")
+def investigation(run_id: str) -> dict:
+    from blackbox.reporting.summary import summarize
+    srv = _srv()
+    d = srv._run_dir(run_id)
+    out = summarize(run_id, d, srv.SNAPSHOTS, _jira_record(run_id))
+    key = out.get("related_ticket")
+    if key:                                    # the ticket as Jira knows it now (a renamed project resolves old keys)
+        try:
+            from blackbox.connectors.jira import JiraConnector
+            jc = JiraConnector(timeout=4)
+            res = jc.get_ticket(key) if jc.configured else None
+            if res and res.records:
+                real = res.records[0].evidence_id.split(":", 1)[1]
+                out["related_ticket"] = real
+                out["related_ticket_url"] = f"{jc.base}/browse/{real}"
+        except Exception:
+            pass
+    return out
+
+
+@router.get("/alerts")
+def alerts() -> dict:
+    """Alert rules that fired in the last 10 minutes on the live stack (nothing is opened or saved)."""
+    from blackbox.evidence.alert_rules import UI, rule_string
+    from blackbox.evidence.live_incident import open_live_incident
+    from blackbox.reporting.jira_bug import SYMPTOM
+    from blackbox.connectors.prometheus import PrometheusMetrics
+    now = time.time()
+    since = datetime.fromtimestamp(now - 600, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    prom = PrometheusMetrics(timeout=3)
+    try:                                       # one quick check first: no monitoring, no per-rule timeouts
+        prom._get("/api/v1/query", {"query": "up"})
+    except OSError:
+        return {"monitoring": False, "alerts": []}
+    out, reachable = [], True
+    for rule in UI:
+        svc, metric, op, thr, for_s, *floor = rule
+        try:
+            inc, timing = open_live_incident(svc, metric, op, thr, for_s, since=since, now=now, prom=prom,
+                                             floor=floor[0] if floor else 0.0)
+        except LookupError:
+            continue
+        except OSError:
+            reachable = False
+            break
+        last_end = max((e["end"] for e in timing["episodes"]), default="")
+        ended_ago = now - datetime.fromisoformat(last_end.replace("Z", "+00:00")).timestamp() if last_end else 1e9
+        out.append({"rule": rule_string(rule), "service": svc, "symptom": SYMPTOM.get(metric, metric.replace("_", " ") + " high"),
+                    "metric": metric, "condition": inc.alert.condition, "value": inc.alert.observed_value,
+                    "since": timing["first_fired_at"], "firing": ended_ago < 30})
+    # one alert per service and symptom (fixed and relative rules can both fire on the same metric)
+    seen, unique = set(), []
+    for a in sorted(out, key=lambda a: a["since"]):
+        key = (a["service"], a["symptom"])
+        if key not in seen:
+            seen.add(key)
+            unique.append(a)
+    return {"monitoring": reachable, "alerts": unique}
+
+
+class Investigate(BaseModel):
+    rule: str                                  # an alert string from /alerts
+
+
+@router.post("/investigate", status_code=202)
+def investigate(req: Investigate) -> dict:
+    """Start an investigation of a firing alert with the development settings on the live stack."""
+    srv = _srv()
+    return srv.submit(srv.InvestigationRequest(mode="live_stack", alert=req.rule, settings="improved"))
+
+
+@router.get("/jobs/{job_id}")
+def job(job_id: str) -> dict:
+    """A running investigation in plain steps."""
+    srv = _srv()
+    j = srv.get_job(job_id)
+    words = {"get_metrics": "metrics", "search_logs": "logs", "search_traces": "traces", "get_trace": "traces",
+             "list_deployments": "recent deployments", "search_commits": "code changes", "get_commit": "a code change",
+             "get_build": "a build", "get_config": "configuration", "search_tickets": "Jira tickets",
+             "get_ticket": "a Jira ticket"}
+    steps = []
+    for e in (srv.JOBS.get(job_id) or {}).get("events", []):
+        kind, data = e.get("type"), e.get("data") or {}
+        if kind == "round":
+            looked = list(dict.fromkeys(words.get((q or {}).get("tool", ""), (q or {}).get("tool", ""))
+                                        for q in data.get("tool_requests") or []))
+            text = (f"Step {data.get('round')}: looked at " + ", ".join(looked)) if looked else \
+                f"Step {data.get('round')}: thinking"
+        else:
+            text = {"queued": "Waiting to start", "waiting_gpu": "Waiting for the GPU", "started": "Started",
+                    "report": "Writing the report", "completed": "Finished", "failed": "Stopped with an error",
+                    "cancelled": "Cancelled"}.get(kind)
+        if text and (not steps or steps[-1] != text):
+            steps.append(text)
+    return {"job_id": job_id, "status": j.get("status"), "run_id": j.get("run_id"), "error": j.get("error"),
+            "steps": steps}
