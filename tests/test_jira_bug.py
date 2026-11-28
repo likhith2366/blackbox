@@ -183,3 +183,23 @@ def test_api_refuses_to_file_when_jira_is_not_configured(tmp_path, monkeypatch):
     monkeypatch.setattr(jira_bug, "JiraFiler", lambda: real("https://x.atlassian.net", "e@x", "", "DEMO"))
     r = TestClient(server.app).post("/api/runs/b~r/jira")
     assert r.status_code == 400 and "not configured" in r.json()["detail"]
+
+
+def test_a_code_check_on_the_cited_commit_is_shown_and_turned_into_a_fix():
+    leak = ("commit 81883a7\nDEMO-41: fast path\nfiles: M services/payment/app.py\n\n"
+            "AUTOMATED CODE CHECK (static analysis of this diff, not a test result):\n"
+            "- possible resource leak in services/payment/app.py, function _charge: the added line `return 201` "
+            "(line 100) returns after `conn = POOL.acquire()` without `POOL.release(conn)` on that path, and no "
+            "`finally:` releases it.\n\ndiff --git a/services/payment/app.py b/services/payment/app.py\n")
+    seen = [rec("commit:81883a7", "commits", "payment-svc", "2026-11-28T17:54:09Z", "DEMO-41: fast path", leak)]
+    o = run("diagnosis", [{"rank": 1, "component": "payment-svc", "mechanism": "db pool acquisition timeout",
+                           "confidence": "medium", "evidence_ids": ["commit:81883a7"]}], seen)
+    md = jira_bug.to_markdown(jira_bug.build("b~leak", o, INC, None, "DEMO"))
+    assert "Automated code check on the cited change" in md and "possible resource leak" in md
+    assert "call `POOL.release(conn)` before `return 201` in _charge (services/payment/app.py line 100)" in md
+    assert "db pool acquisition timeout" in md          # the model's own mechanism is kept as it was
+
+
+def test_no_code_check_section_without_a_finding():
+    md = jira_bug.to_markdown(jira_bug.build("b~retry", caller_run(), INC, None, "DEMO"))
+    assert "Automated code check" not in md and "Release the resource" not in md

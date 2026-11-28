@@ -343,3 +343,8 @@ directory.
 
 Static resource-leak check in commit evidence, deployment records that show changed runtime settings, and baseline-relative alert rules (`--alerts relative`). pool-override: **correct** (first time; the relative alert fired and the deployment record showed `PAYMENT_DB_POOL_SIZE: (not set) -> 1`). index-migration: **correct** with one wrong detail, alerted by the relative rule without fixed DB thresholds. Two harmless changes: no alert. pool-fastpath: partially correct; the investigation never looked at payment-svc deployments, fixed in `025d61e` (change check covers every incident service); the rerun failed on an out-of-memory error caused by other applications and is not scored. Details: `runs/live_faults_hard/RESULT.md`.
 
+
+**pool-fastpath final rerun** (`runs/live_faults_hard_r3`, with the change-check fix `025d61e`): the investigation
+reached payment-svc's deploy, build and the injected commit, whose record carried the automated leak warning.
+Diagnosis: "payment-svc db pool acquisition timeout …", citing the injected commit; **partially correct** (the model
+did not state the missing release). The Jira ticket shows the static finding separately and derives the fix from it.

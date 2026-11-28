@@ -119,11 +119,35 @@ def _previous_deployment(seen: list[dict], deploy: dict) -> Optional[dict]:
     return max(earlier, key=lambda r: r.get("event_time") or "") if earlier else None
 
 
+_LEAK = re.compile(r"possible resource leak in (?P<path>\S+), function (?P<fn>\w+): the added line `(?P<exit>[^`]+)` "
+                   r"\(line (?P<line>\d+)\) returns after `(?P<acq>[^`]+)` without `(?P<rel>[^`]+)`")
+
+
+def code_check_findings(cited: list[dict]) -> list[tuple[str, str]]:
+    """(commit id, finding) for each automated code-check line carried by a cited commit record."""
+    out = []
+    for r in cited:
+        if r.get("source") != "commits":
+            continue
+        text = r.get("content") or ""
+        if "AUTOMATED CODE CHECK" not in text:
+            continue
+        block = text.split("AUTOMATED CODE CHECK", 1)[1].split("\n\n", 1)[0]
+        out += [(r["evidence_id"], ln[2:].strip()) for ln in block.splitlines() if ln.startswith("- ")]
+    return out
+
+
 def suggested_fix(report: dict, seen: list[dict], cited: list[dict]) -> list[str]:
     """Remedies that follow from the cited records. Nothing here is invented: each line names a cited record."""
     top = (report.get("ranked_causes") or [{}])[0]
     comp = top.get("component", "")
     out = []
+    for cid, finding in code_check_findings(cited):
+        m = _LEAK.search(finding)
+        if m:
+            out.append(f"Release the resource on the new exit path: call `{m['rel']}` before `{m['exit']}` in "
+                       f"{m['fn']} ({m['path']} line {m['line']}), or move the release into a `finally:` block "
+                       f"(from the automated code check on {cid}).")
     for d in [r for r in cited if r.get("source") == "deployments"]:
         prev = _previous_deployment(seen, d)
         if prev:
@@ -135,7 +159,7 @@ def suggested_fix(report: dict, seen: list[dict], cited: list[dict]) -> list[str
                        f"({d['evidence_id']}).")
     for c in [r for r in cited if r.get("source") == "commits"]:
         ch = diff_changes(c.get("content") or "")
-        what = "; ".join(f"{p} ({', '.join(x)})" for p, x in ch)
+        what = "; ".join(f"{p} ({', '.join(x[:3])}{', …' if len(x) > 3 else ''})" for p, x in ch)
         out.append(f"Revert or correct commit {c['evidence_id'].split(':', 1)[-1]} (\"{_short(c.get('title'), 90)}\")"
                    + (f", which changed {what}." if what else "."))
     for c in [r for r in cited if r.get("source") == "configs"]:
@@ -212,6 +236,10 @@ def build(run_id: str, output: dict, incident: Optional[dict], provenance: Optio
                     for path, ch in diff_changes(r.get("content") or ""):
                         rows += [f"    {path}"] + [f"      {x}" for x in ch]
             sections.append({"title": "Change that caused it", "kind": "code", "content": "\n".join(rows)})
+        checks = code_check_findings(cited)
+        if checks:
+            sections.append({"title": "Automated code check on the cited change (static analysis, not the model's conclusion)",
+                             "kind": "bullets", "content": [f"{cid}: {f}" for cid, f in checks]})
         sections.append({"title": "Evidence cited", "kind": "table",
                          "content": [["Evidence", "Source", "Service", "Time", "Excerpt"]] + [
                              [r["evidence_id"], r.get("source", ""), r.get("service") or "", r.get("event_time", ""),

@@ -35,7 +35,26 @@ accuracy; the 47 formal eval_v1 runs are untouched. Outputs are copied from the 
 GPU during the sweep (`_logs/gpu_during_runs.csv`): 57-97 C, software thermal slowdown in 194 of 729 samples, VRAM
 peak 4256 MiB. No model timeout in the sweep.
 
-## Not yet shown
+## pool-fastpath, final rerun (`runs/live_faults_hard_r3`, BlackBox `025d61e`, after closing Oracle XE, WhatsApp, Slack)
 
-The leak check has not reached a live diagnosis: in run 1 the change was not retrieved, and the rerun was stopped by
-the memory failure. It needs one more pool-fastpath run with enough free memory.
+- Incident `LIVE-5DFE6F` (checkout error_rate). The change check now refused to conclude until every incident
+  service's deployments were listed; the investigation then listed all deployments, change expansion followed
+  payment-svc deploy `d-857` to build `b-1285` and commit `81883a7`, and that commit record carried the automated
+  leak warning.
+- Synthesis completed normally. Top hypothesis: "payment-svc db pool acquisition timeout causing 503 errors from
+  payment-svc to checkout-svc", citing `commit:81883a7` (the injected change). Causal gate accepted it.
+- **Verdict: partially correct, improved.** Right component and the exact injected commit; the mechanism names the
+  pool timeouts, not the missing release. The model had the leak warning in front of it and did not use it.
+- The Jira ticket for this run shows the static check as its own labelled section and derives the fix from it
+  ("call `POOL.release(conn)` before `return 201` in _charge, services/payment/app.py line 100"). The model's
+  mechanism is kept as written.
+- Memory during the run reached 38.8 of 39.9 GB committed (`_logs/memory.log`); it completed, but with little margin.
+
+## Summary
+
+| Fault | Before these fixes | Now |
+|---|---|---|
+| pool-override | no alert / abstained | correct |
+| index-migration | correct only with hand-picked DB thresholds | correct with general relative alerts (one wrong detail) |
+| pool-fastpath | partially correct (right change, no leak) | partially correct: right change and component; leak stated by the static check and in the Jira fix, not by the model |
+| harmless changes (2) | – | no false alarms |
