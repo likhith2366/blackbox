@@ -219,8 +219,18 @@ class Coordinator:
     def _unchecked_change_tools(self, current=None) -> list[str]:
         """Change-history tools (deployments, commits) available in this run but not yet executed
         (including calls made in the current round)."""
-        done = {r.tool for st in [*self.steps, *([current] if current else [])] for r in st.tool_results
-                if r.status not in ("denied", "budget_exceeded", "invalid_args")}
+        steps = [*self.steps, *([current] if current else [])]
+        ran = [(q, r) for st in steps for q, r in zip(st.tool_requests, st.tool_results)
+               if r.status not in ("denied", "budget_exceeded", "invalid_args")]
+        done = {r.tool for _, r in ran}
+        # deployments count as checked only when every incident service was covered (a call without a service
+        # filter covers all): a change in a called service must not be missed because the caller was checked
+        dep_args = [q.args or {} for q, r in ran if r.tool == "list_deployments"]
+        covered = set() if not dep_args else (
+            None if any(not a.get("service") for a in dep_args) else {a.get("service") for a in dep_args})
+        services = set(self.backend.incident().services or [])
+        if covered is not None and services - covered:
+            done.discard("list_deployments")
         return [t for t in ("list_deployments", "search_commits") if t in self.runner.tools and t not in done]
 
     # ------------------------------------------------------------------ round prompt

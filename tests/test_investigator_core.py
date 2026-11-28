@@ -424,3 +424,21 @@ def test_a_richer_copy_of_a_record_replaces_the_listed_one():
     out = coordinator(outs, backend=ListThenFetchBackend()).run()
     seen = {r.evidence_id: r for r in out.evidence_seen}
     assert "diff --git" in seen["commit:abc1234"].content
+
+
+def test_change_check_wants_deployments_of_every_incident_service():
+    # checking only the alerting service's deployments does not count: a change in the service it calls
+    # (another incident service) would be missed
+    b = ChangeBackend()
+    svcs = b.incident().services
+    assert len(svcs) >= 2
+    out = coordinator([
+        {"hypotheses": [H()], "tool_calls": [{"tool": "list_deployments", "args": {"service": svcs[0]}},
+         {"tool": "search_commits", "args": {}}], "decision": "diagnose", "rationale": ""},
+        {"hypotheses": [H(sup=["log:a1", "log:a2"])], "tool_calls": [{"tool": "list_deployments", "args": {}}],
+         "decision": "diagnose", "rationale": ""},
+        REPORT,
+    ], backend=b, change_check=True).run()
+    assert out.steps[0].stop_decision == "continue" and "no call yet to list_deployments" in out.steps[0].stop_reason
+    # after a deployment lookup that covers every service, the change check no longer objects
+    assert not any("change check" in r for r in out.steps[1].orchestration_rules)
