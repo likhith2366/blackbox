@@ -1,0 +1,156 @@
+# Jira tickets for the demo shop (project key DEMO, "Storefront Engineering").
+#
+# Review this file before anything is sent to Jira. scripts/seed_jira.py creates the tickets in key order, so
+# ticket N here becomes DEMO-N. The 12 tickets marked `linked` are the ones the demo-shop commits reference
+# ("DEMO-9: ..."). Each is written as the request made BEFORE the change, as a team would write it: it says
+# what the requester wanted and why, never what later went wrong. The other tickets are ordinary backlog work.
+#
+# Fields: type (Task | Story | Bug), status (To Do | In Progress | Done), owner (who did the work; Jira's
+# reporter is the account that runs the script), requested (original request date; Jira stamps creation with
+# the seeding date, so the description carries this date).
+
+tickets:
+  1: {type: Task, status: Done, owner: Likhith, requested: 2026-09-01, summary: "Set up CI for checkout-svc and payment-svc",
+      description: "Run unit tests and build artifacts on every push for both services."}
+  2: {type: Task, status: Done, owner: Praneeth, requested: 2026-09-02, summary: "Add health endpoints to both services",
+      description: "Expose /healthz on checkout-svc and payment-svc for the load balancer and the deploy pipeline."}
+  3: {type: Story, status: Done, owner: Praneeth, requested: 2026-09-12, linked: true,
+      summary: "Speed up payment velocity checks",
+      description: "The fraud velocity check counts a customer's charges in the last 24 hours and gets slower as the payments table grows. Add an index on customer and created time so the check stays fast."}
+  4: {type: Task, status: Done, owner: Likhith, requested: 2026-09-16, summary: "Structured JSON logs for checkout-svc",
+      description: "Emit one JSON object per log line with ts, level, service, msg and trace ids."}
+  5: {type: Task, status: Done, owner: Praneeth, requested: 2026-09-17, summary: "Structured JSON logs for payment-svc",
+      description: "Same log format as checkout-svc so both can be searched together."}
+  6: {type: Task, status: Done, owner: Likhith, requested: 2026-09-20, summary: "Add request tracing between checkout and payment",
+      description: "Propagate trace context on the checkout -> payment call and export spans."}
+  7: {type: Story, status: Done, owner: Praneeth, requested: 2026-09-28, linked: true,
+      summary: "Retry connection errors once in the shared HTTP client",
+      description: "Checkout occasionally fails an order when a new connection to payment-svc is refused during a payment-svc restart. Retry connection errors once in the shared HTTP client so a restart does not fail customer orders."}
+  8: {type: Task, status: Done, owner: Likhith, requested: 2026-10-02, summary: "Dashboard for checkout error rate and latency",
+      description: "Grafana panels for error rate, p95 latency and requests per second per service."}
+  9: {type: Story, status: Done, owner: Likhith, requested: 2026-11-24, linked: true,
+      summary: "Retry transient payment failures in the shared client",
+      description: "Some checkouts still fail when a single payment attempt is slow or returns a 5xx, although a second attempt would succeed. Retry timeouts and 5xx responses in the shared HTTP client and abandon slow attempts sooner, so customers see fewer failed payments."}
+  10: {type: Bug, status: Done, owner: Praneeth, requested: 2026-10-05, summary: "Cart total shows three decimals for some currencies",
+       description: "Round display amounts to the currency's minor unit."}
+  11: {type: Task, status: Done, owner: Likhith, requested: 2026-10-08, summary: "Alert on checkout error rate",
+       description: "Page on-call when checkout error_rate stays above 10% for 15 seconds."}
+  12: {type: Story, status: Done, owner: Likhith, requested: 2026-10-24, linked: true,
+       summary: "Let support find orders by the customer's note",
+       description: "Support often only has the note the customer typed at checkout (\"gift for mom\", a delivery hint). Log the order note with the order id when an order is placed so support can search for it."}
+  13: {type: Task, status: Done, owner: Praneeth, requested: 2026-10-10, summary: "Seed script for the local payments database",
+       description: "Create tables and a few sample customers for local development."}
+  14: {type: Bug, status: Done, owner: Likhith, requested: 2026-10-12, summary: "Order confirmation email shows UTC time",
+       description: "Show the customer's local time in the confirmation email."}
+  15: {type: Story, status: Done, owner: Praneeth, requested: 2026-11-03, linked: true,
+       summary: "Fail fast when the database pool is busy",
+       description: "During traffic peaks requests wait up to 3 seconds for a database connection and then time out anyway, which ties up workers. Lower the pool acquire timeout to 1 second so requests fail fast and capacity frees up sooner."}
+  16: {type: Task, status: Done, owner: Likhith, requested: 2026-10-15, summary: "Document the local demo setup",
+       description: "README section for running both services, the load generator and the observability stack."}
+  17: {type: Task, status: Done, owner: Praneeth, requested: 2026-10-16, summary: "Record build id and commit in startup logs",
+       description: "Each service logs version, commit, build id and artifact digest when it starts."}
+  18: {type: Story, status: Done, owner: Likhith, requested: 2026-11-10, linked: true,
+       summary: "Make /charge idempotent on order_id",
+       description: "If checkout sends the same charge twice (for example after a client-side retry), the customer must not be charged twice. Reject a second charge for an order_id that is already paid."}
+  19: {type: Task, status: Done, owner: Praneeth, requested: 2026-10-18, summary: "Deployment records for every release",
+       description: "Write a deployment record (version, build, commit, time) for each deploy."}
+  20: {type: Bug, status: Done, owner: Likhith, requested: 2026-10-19, summary: "Empty cart can reach the payment step",
+       description: "Block checkout when the cart has no items."}
+  21: {type: Task, status: Done, owner: Praneeth, requested: 2026-10-20, summary: "Add payment method field to charge log",
+       description: "Log card / wallet type with each approved charge."}
+  22: {type: Task, status: Done, owner: Likhith, requested: 2026-10-21, summary: "Load generator for local testing",
+       description: "Steady order traffic at a configurable rate for demos and soak tests."}
+  23: {type: Story, status: Done, owner: Praneeth, requested: 2026-10-22, summary: "Show estimated delivery date at checkout",
+       description: "Display an estimated delivery window on the review page."}
+  24: {type: Task, status: Done, owner: Likhith, requested: 2026-10-23, summary: "Bump requests library",
+       description: "Routine dependency update for both services."}
+  25: {type: Bug, status: Done, owner: Praneeth, requested: 2026-10-24, summary: "Refund page link broken in footer",
+       description: "Footer link points to an old path."}
+  26: {type: Task, status: Done, owner: Likhith, requested: 2026-10-25, summary: "Metrics for upstream attempts per second",
+       description: "Count outgoing payment call attempts (including retries) per second in checkout-svc."}
+  27: {type: Task, status: Done, owner: Praneeth, requested: 2026-10-26, summary: "Expose database pool metrics",
+       description: "Export pool size, in-use connections and wait time from payment-svc."}
+  28: {type: Story, status: Done, owner: Likhith, requested: 2026-10-27, summary: "Save cart across sessions",
+       description: "Keep a signed-in customer's cart when they come back later."}
+  29: {type: Bug, status: Done, owner: Praneeth, requested: 2026-10-28, summary: "Typo on payment declined page",
+       description: "'Recieved' should be 'Received'."}
+  30: {type: Task, status: Done, owner: Likhith, requested: 2026-10-29, summary: "Weekly dependency audit",
+       description: "Check both services for known vulnerable packages."}
+  31: {type: Story, status: To Do, owner: Praneeth, requested: 2026-10-30, summary: "Support promo codes at checkout",
+       description: "Apply a percentage or fixed discount code before payment."}
+  32: {type: Task, status: Done, owner: Likhith, requested: 2026-10-31, summary: "Rotate local TLS certificates",
+       description: "Replace the expiring development certificates."}
+  33: {type: Bug, status: Done, owner: Praneeth, requested: 2026-11-01, summary: "Order history sorted oldest first",
+       description: "Show the newest orders at the top."}
+  34: {type: Task, status: Done, owner: Likhith, requested: 2026-11-02, summary: "Add order_id to every checkout log line",
+       description: "Makes it possible to follow one order through the logs."}
+  35: {type: Story, status: To Do, owner: Praneeth, requested: 2026-11-03, summary: "Saved payment methods",
+       description: "Let customers store a card token for faster checkout."}
+  36: {type: Task, status: Done, owner: Likhith, requested: 2026-11-04, summary: "Runbook: payment-svc restart",
+       description: "Steps for restarting payment-svc safely during business hours."}
+  37: {type: Bug, status: Done, owner: Praneeth, requested: 2026-11-05, summary: "Currency symbol missing for JPY",
+       description: "Show the yen sign on the cart and receipt."}
+  38: {type: Task, status: Done, owner: Likhith, requested: 2026-11-06, summary: "Clean up unused feature flags",
+       description: "Remove flags that have been on for every customer for a month."}
+  39: {type: Task, status: In Progress, owner: Praneeth, requested: 2026-11-07, summary: "Move configuration to environment files",
+       description: "Read service settings from per-environment files instead of constants."}
+  40: {type: Story, status: To Do, owner: Likhith, requested: 2026-11-08, summary: "Gift wrapping option",
+       description: "Add an optional gift wrap line item at checkout."}
+  41: {type: Story, status: Done, owner: Praneeth, requested: 2026-11-20, linked: true,
+       summary: "Faster approval for micro-charges",
+       description: "Charges under $5 go through the same full approval path as large charges, which makes small purchases feel slow. Add a fast path for micro-charges under $5."}
+  42: {type: Bug, status: Done, owner: Likhith, requested: 2026-11-09, summary: "Quantity field accepts negative numbers",
+       description: "Validate quantity on the cart page."}
+  43: {type: Task, status: Done, owner: Praneeth, requested: 2026-11-10, summary: "Backup schedule for the payments database",
+       description: "Nightly backup with seven days of retention."}
+  44: {type: Task, status: Done, owner: Likhith, requested: 2026-11-11, summary: "Add tests for the shared HTTP client",
+       description: "Cover timeouts, retries and error mapping."}
+  45: {type: Story, status: To Do, owner: Praneeth, requested: 2026-11-12, summary: "Email receipt as PDF",
+       description: "Attach a PDF receipt to the confirmation email."}
+  46: {type: Bug, status: Done, owner: Likhith, requested: 2026-11-13, summary: "Checkout button double-submits on slow networks",
+       description: "Disable the button after the first click until the response arrives."}
+  47: {type: Task, status: Done, owner: Praneeth, requested: 2026-11-14, summary: "Review slow queries in payment-svc",
+       description: "List the slowest queries from the last week and check which indexes they use."}
+  48: {type: Task, status: Done, owner: Likhith, requested: 2026-11-15, summary: "Grafana alert for payment-svc error rate",
+       description: "Alert when payment-svc error_rate stays above 10% for 15 seconds."}
+  49: {type: Story, status: To Do, owner: Praneeth, requested: 2026-11-16, summary: "Guest checkout",
+       description: "Allow buying without creating an account."}
+  50: {type: Bug, status: Done, owner: Likhith, requested: 2026-11-17, summary: "Address form loses input on validation error",
+       description: "Keep the typed address when one field fails validation."}
+  51: {type: Task, status: Done, owner: Praneeth, requested: 2026-11-18, summary: "Add sidecar to payment-svc deployment",
+       description: "Platform team: run the new sidecar next to payment-svc and expose it on its own port."}
+  52: {type: Task, status: Done, owner: Praneeth, requested: 2026-11-21, linked: true,
+       summary: "Drop index idx_payments_customer_created",
+       description: "The database review lists idx_payments_customer_created as rarely used, and it slows down inserts on the payments table. Drop it."}
+  53: {type: Task, status: Done, owner: Likhith, requested: 2026-11-19, summary: "Clarify log levels in checkout-svc",
+       description: "Use WARN for retried calls and ERROR only for failed orders."}
+  54: {type: Bug, status: Done, owner: Praneeth, requested: 2026-11-19, summary: "Receipt shows tax twice",
+       description: "Tax line duplicated when the cart has more than one item."}
+  55: {type: Task, status: To Do, owner: Likhith, requested: 2026-11-20, summary: "Upgrade Python runtime",
+       description: "Move both services to the next minor Python release."}
+  56: {type: Story, status: To Do, owner: Praneeth, requested: 2026-11-21, summary: "Wishlist",
+       description: "Let customers save items for later."}
+  57: {type: Task, status: Done, owner: Likhith, requested: 2026-11-22, summary: "Tag releases in git",
+       description: "Create a tag for each deployed version."}
+  58: {type: Story, status: Done, owner: Likhith, requested: 2026-11-24, linked: true,
+       summary: "Route checkout's payment calls through the payment sidecar",
+       description: "Platform is moving payment-svc behind the new sidecar (DEMO-51). Point checkout's payment client at the sidecar port so payment traffic goes through it."}
+  59: {type: Bug, status: Done, owner: Praneeth, requested: 2026-11-23, summary: "Search results page slow on mobile",
+       description: "Lazy-load product images."}
+  60: {type: Task, status: To Do, owner: Likhith, requested: 2026-11-23, summary: "Archive orders older than two years",
+       description: "Move old orders to an archive table."}
+  61: {type: Task, status: Done, owner: Praneeth, requested: 2026-11-25, linked: true,
+       summary: "Include currency in the charge approval log",
+       description: "Finance asked for the currency next to the amount in the approval log line so reports do not need a second lookup."}
+  62: {type: Bug, status: To Do, owner: Likhith, requested: 2026-11-18, summary: "Product page shows stale price after update",
+       description: "Clear the price cache when a price changes."}
+  63: {type: Story, status: Done, owner: Likhith, requested: 2026-11-17, linked: true,
+       summary: "Reject orders with quantity above 10",
+       description: "Business rule: one order may contain at most 10 units of an item. Reject larger quantities at checkout with a clear message."}
+  64: {type: Task, status: To Do, owner: Praneeth, requested: 2026-11-18, summary: "Add rate limiting to the public API",
+       description: "Limit requests per client to protect checkout during spikes."}
+  65: {type: Task, status: In Progress, owner: Likhith, requested: 2026-11-18, summary: "Improve on-call handover notes",
+       description: "Template for what changed during the shift."}
+  66: {type: Story, status: Done, owner: Likhith, requested: 2026-11-18, linked: true,
+       summary: "Add the item to the order-completed log line",
+       description: "Analytics wants to know which item each completed order was for, directly from the order-completed log line."}
