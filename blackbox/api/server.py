@@ -557,6 +557,52 @@ def evidence_source(run_id: str, evidence_id: str) -> dict:
     return {"record": rec, "source": source}
 
 
+# ------------------------------------------------------------------ filing a finished run to Jira (user action)
+JIRA_FILED = RUNS / "jira_filed"
+JIRA_LOCK = threading.Lock()
+
+
+def _jira_record_path(run_id: str) -> Path:
+    return JIRA_FILED / (run_id.replace("~", "__") + ".json")
+
+
+@app.get("/api/runs/{run_id}/jira")
+def jira_preview(run_id: str) -> dict:
+    """What "File to Jira" would create for this run (nothing is sent), and the issue if it was filed already."""
+    from blackbox.reporting import jira_bug
+    d = _run_dir(run_id)
+    filer = jira_bug.JiraFiler()
+    out, inc, prov = jira_bug.load_run(d, SNAPSHOTS)
+    t = jira_bug.build(run_id, out, inc, prov, filer.project)
+    rec = _jira_record_path(run_id)
+    return {"configured": filer.configured, "project": filer.project, "summary": t["summary"],
+            "related": t["related"], "diagnosed": t["diagnosed"], "markdown": jira_bug.to_markdown(t),
+            "filed": json.loads(rec.read_text(encoding="utf-8")) if rec.exists() else None}
+
+
+@app.post("/api/runs/{run_id}/jira")
+def jira_file(run_id: str) -> dict:
+    """Create the Bug in Jira. Each run is filed at most once; a second request returns the existing issue."""
+    from blackbox.reporting import jira_bug
+    d = _run_dir(run_id)
+    rec = _jira_record_path(run_id)
+    with JIRA_LOCK:
+        if rec.exists():
+            return {**json.loads(rec.read_text(encoding="utf-8")), "already_filed": True}
+        filer = jira_bug.JiraFiler()
+        if not filer.configured:
+            raise HTTPException(400, "Jira is not configured (set JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN, JIRA_PROJECT in .env.local)")
+        out, inc, prov = jira_bug.load_run(d, SNAPSHOTS)
+        try:
+            filed = filer.file(jira_bug.build(run_id, out, inc, prov, filer.project))
+        except RuntimeError as e:
+            raise HTTPException(502, str(e))
+        filed["run_id"] = run_id
+        JIRA_FILED.mkdir(parents=True, exist_ok=True)
+        rec.write_text(json.dumps(filed, indent=2), encoding="utf-8")
+    return {**filed, "already_filed": False}
+
+
 class _WithUserContext:
     """Adds the user's problem description and window to the model-visible incident, labelled as user input."""
 

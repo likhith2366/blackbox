@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { api, downloadExport, errText } from '../api'
+import type { JiraFiled, JiraPreview } from '../api'
 import { useLoad, href, useRoute } from '../hooks'
 import type { RunDetail } from '../types'
 import { fmtNum, fmtSeconds, fmtTime } from '../format'
@@ -35,6 +36,62 @@ export function RunDetailView({ runId }: { runId: string }) {
   )
 }
 
+/** Preview of the Jira Bug built from this run, and the button that files it. Nothing is sent until clicked. */
+function JiraFilingCard({ runId }: { runId: string }) {
+  const pv = useLoad<JiraPreview>(async () => ({ data: await api.jiraPreview(runId), fromFixture: false }), [runId])
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  const [filed, setFiled] = useState<JiraFiled | null>(null)
+  const done = filed ?? pv.data?.filed ?? null
+  return (
+    <Card title="File this investigation to Jira as a Bug">
+      {pv.loading && <Loading what="Jira preview" />}
+      {pv.error && <ErrorBox error={pv.error} onRetry={pv.reload} />}
+      {pv.data && (
+        <>
+          {done ? (
+            <p>
+              Filed as{' '}
+              <a href={done.url} target="_blank" rel="noreferrer">
+                <strong>{done.key}</strong>
+              </a>{' '}
+              on {fmtTime(done.filed_at)}
+              {done.linked.length > 0 && <> · linked to {done.linked.join(', ')}</>}
+            </p>
+          ) : !pv.data.configured ? (
+            <p className="muted">Jira is not configured: set the JIRA_* lines in .env.local and restart the API.</p>
+          ) : (
+            <p>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setBusy(true)
+                  setErr(null)
+                  api
+                    .jiraFile(runId)
+                    .then((r) => setFiled(r))
+                    .catch((e) => setErr(errText(e)))
+                    .finally(() => setBusy(false))
+                }}
+              >
+                {busy ? 'Filing…' : `File Bug in ${pv.data.project}`}
+              </button>{' '}
+              <span className="muted small">
+                {pv.data.diagnosed ? 'Diagnosis' : 'No reliable cause: filed as inconclusive'}
+                {pv.data.related.length > 0 && <> · will link {pv.data.related.join(', ')}</>}
+              </span>
+            </p>
+          )}
+          {err && <ErrorBox error={err} />}
+          <p className="muted small">Preview of the ticket (built only from this run's report and cited records):</p>
+          <pre className="pre-wrap small">{pv.data.markdown}</pre>
+        </>
+      )}
+    </Card>
+  )
+}
+
 export function RunDetailBody({ detail, fromFixture, expand = false }: { detail: RunDetail; fromFixture: boolean; expand?: boolean }) {
   const o = detail.output
   const index = useMemo(() => {
@@ -52,6 +109,7 @@ export function RunDetailBody({ detail, fromFixture, expand = false }: { detail:
   )
 
   const [tab, setTab] = useState('report')
+  const [jiraOpen, setJiraOpen] = useState(false)
 
   return (
     <RunContext.Provider value={fromFixture ? null : detail.run_id}>
@@ -89,6 +147,11 @@ export function RunDetailBody({ detail, fromFixture, expand = false }: { detail:
               Incident timeline
             </a>
             {!fromFixture && (
+              <button type="button" onClick={() => setJiraOpen((v) => !v)}>
+                {jiraOpen ? 'Close Jira' : 'File to Jira'}
+              </button>
+            )}
+            {!fromFixture && (
               <a className="button" href={`${href('start')}?incident=${encodeURIComponent(o.incident_id)}&followup=${encodeURIComponent(detail.run_id)}`}>
                 Follow-up investigation
               </a>
@@ -120,6 +183,8 @@ export function RunDetailBody({ detail, fromFixture, expand = false }: { detail:
           <Stat label="evidence records seen" value={fmtNum(o.evidence_seen?.length ?? 0)} />
         </div>
       </Card>
+
+      {jiraOpen && !fromFixture && <JiraFilingCard runId={detail.run_id} />}
 
       <Tabs
         value={tab}

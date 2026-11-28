@@ -133,6 +133,25 @@ function noFixture(what: string): () => Promise<never> {
     )
 }
 
+export interface JiraFiled {
+  key: string
+  url: string
+  linked: string[]
+  filed_at: string
+  summary: string
+  run_id?: string
+}
+
+export interface JiraPreview {
+  configured: boolean
+  project: string | null
+  summary: string
+  related: string[]
+  diagnosed: boolean
+  markdown: string
+  filed: JiraFiled | null
+}
+
 export const api = {
   project: () => withFallback(() => getJson<Project>('/api/project'), noFixture('project/connection status')),
   incidents: () =>
@@ -178,6 +197,10 @@ export const api = {
     getJson<{ record: EvidenceRecord; source: EvidenceSource }>(
       `/api/runs/${enc(runId)}/evidence/${evidenceId.split('/').map(enc).join('/')}`,
     ),
+  /** What "File to Jira" would create for a run (nothing is sent), plus the issue if already filed. */
+  jiraPreview: (runId: string) => getJson<JiraPreview>(`/api/runs/${enc(runId)}/jira`),
+  /** Create the Bug in Jira (once per run; a repeat returns the existing issue). */
+  jiraFile: (runId: string) => postJson<JiraFiled & { already_filed: boolean }>(`/api/runs/${enc(runId)}/jira`),
   async startInvestigation(req: InvestigationRequest): Promise<JobCreated> {
     const res = await fetch('/api/investigations', {
       method: 'POST',
