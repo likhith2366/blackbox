@@ -224,12 +224,18 @@ def _open_live_incident(alert: str, with_timing: bool = False):
     """Open the live incident now (its cutoff). The window starts before the first episode of the current chain
     of alert episodes, so a queued job keeps the onset however late it runs (see live_incident.py)."""
     import re as _re
-    m = _re.fullmatch(r"([\w.-]+):(\w+)([<>])([\d.]+):(\d+)", (alert or "").replace(" ", ""))
-    if not m:
-        raise HTTPException(400, "alert must look like checkout-svc:error_rate>0.1:15")
+    a = (alert or "").replace(" ", "")
+    m = _re.fullmatch(r"([\w.-]+):(\w+)([<>])([\d.]+):(\d+)", a)
+    rel = _re.fullmatch(r"([\w.-]+):(\w+)>([\d.]+)x@([\d.]+):(\d+)", a)   # relative: > k x baseline and > floor
+    if not m and not rel:
+        raise HTTPException(400, "alert must look like checkout-svc:error_rate>0.1:15 "
+                                 "or payment-svc:db_pool_wait_p95_ms>5x@50:30 (5x its baseline and above 50)")
     from blackbox.evidence.live_incident import open_live_incident
     try:
-        inc, timing = open_live_incident(m[1], m[2], m[3], float(m[4]), int(m[5]))
+        if rel:
+            inc, timing = open_live_incident(rel[1], rel[2], "x>", float(rel[3]), int(rel[5]), floor=float(rel[4]))
+        else:
+            inc, timing = open_live_incident(m[1], m[2], m[3], float(m[4]), int(m[5]))
     except LookupError as exc:
         raise HTTPException(409, str(exc))
     except OSError as exc:

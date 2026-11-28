@@ -59,11 +59,26 @@ class DemoRuntime:
         out.sort(key=lambda d: (d["started_at"], d["deploy_id"]))
         return out
 
-    def _record(self, d: dict) -> EvidenceRecord:
+    @staticmethod
+    def settings_change(d: dict, previous: Optional[dict]) -> str:
+        """Runtime settings that differ from the previous deployment of the same service ('' if none)."""
+        if "env_overrides" not in d:
+            return ""                        # older records did not keep settings: say nothing rather than guess
+        new, old = d.get("env_overrides") or {}, (previous or {}).get("env_overrides") or {}
+        diffs = [f"{k}: {old.get(k, '(not set)')} -> {new.get(k, '(not set)')}"
+                 for k in sorted(set(new) | set(old)) if new.get(k) != old.get(k)]
+        if not diffs:
+            return ""
+        return " settings changed vs the previous deployment of this service: " + "; ".join(diffs)
+
+    def _record(self, d: dict, previous: Optional[dict] = None) -> EvidenceRecord:
+        same_build = previous is not None and previous.get("build_id") == d.get("build_id")
         content = (f"{d['started_at']} deployment {d['deploy_id']} of {d['service']} version {d['version']} to "
                    f"{d.get('environment', '')} build={d['build_id']} commit={d['commit'][:7]} "
                    f"artifact_digest={d.get('artifact_digest', '')} by {d.get('actor', '')} ({d.get('trigger', '')}) "
-                   f"status={d.get('status', '')}")
+                   f"status={d.get('status', '')}"
+                   + (" (same build as the previous deployment)" if same_build else "")
+                   + self.settings_change(d, previous))
         return EvidenceRecord(
             evidence_id=f"deploy:{d['deploy_id']}", source="deployments", service=d["service"],
             event_time=d["started_at"], available_time=d.get("finished_at"), version=d["version"],
@@ -79,12 +94,17 @@ class DemoRuntime:
         if not ok:
             return BackendResult(status="unavailable", error=why)
         s, e = _ts(start), _ts(end)
-        rows = [d for d in self._deployments(cutoff) if (not service or d["service"] == service)
+        every = self._deployments(cutoff)
+        prev, last = {}, {}                  # previous deployment of the same service (from the full history)
+        for d in every:
+            prev[d["deploy_id"]] = last.get(d["service"])
+            last[d["service"]] = d
+        rows = [d for d in every if (not service or d["service"] == service)
                 and (s is None or _ts(d["started_at"]) >= s) and (e is None or _ts(d["started_at"]) <= e)]
         if not rows:
             return BackendResult(status="empty", total_matches=0)
-        return BackendResult(status="ok", records=[self._record(d) for d in rows[-20:]], total_matches=len(rows),
-                             truncated=len(rows) > 20)
+        return BackendResult(status="ok", records=[self._record(d, prev.get(d["deploy_id"])) for d in rows[-20:]],
+                             total_matches=len(rows), truncated=len(rows) > 20)
 
     def deployed(self, service: str, cutoff: Optional[str]) -> Optional[dict]:
         """The latest succeeded deployment of `service` that finished before the cutoff."""

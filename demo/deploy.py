@@ -135,6 +135,9 @@ def deploy(service: str, build_id: str, actor: str = "deploy-bot", trigger: str 
         "artifact_digest": manifest["artifact_digest"], "commit": manifest["commit"],
         "environment": "demo-local", "started_at": t, "finished_at": iso_now(),
         "actor": actor, "trigger": trigger, "status": "succeeded",
+        # runtime settings applied on top of the build (like a deployment spec's env); recorded so that a restart
+        # with different settings is visible in the deployment history, not only in the running process
+        "env_overrides": dict(env_overrides or {}),
     }
     DEPLOYMENTS.parent.mkdir(parents=True, exist_ok=True)
     with open(DEPLOYMENTS, "a", encoding="utf-8") as fh:

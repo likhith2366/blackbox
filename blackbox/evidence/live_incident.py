@@ -50,6 +50,26 @@ def episodes(points: list[tuple[float, float]], op: str, threshold: float, for_s
     return out
 
 
+BASELINE_S = 1800        # relative rules compare with the median of the 30 minutes ...
+BASELINE_GAP_S = 300     # ... that end 5 minutes before the point (so a fault does not raise its own baseline)
+
+
+def relative(points: list[tuple[float, float]], factor: float, floor: float) -> list[tuple[float, float]]:
+    """For a relative rule (`x>`): each point becomes value / threshold-at-that-time, where the threshold is
+    max(floor, factor x median of the baseline window). A point breaches when the result is > 1. Points without
+    a full baseline window are dropped (no history, no judgement)."""
+    import statistics
+    pts = sorted(points)
+    out = []
+    for t, v in pts:
+        base = [x for s, x in pts if t - BASELINE_GAP_S - BASELINE_S <= s < t - BASELINE_GAP_S]
+        if len(base) < (BASELINE_S // STEP_S) // 2:
+            continue
+        thr = max(floor, factor * statistics.median(base))
+        out.append((t, v / thr if thr > 0 else (math.inf if v > 0 else 0.0)))
+    return out
+
+
 def chain(eps: list[dict], lookback_s: int) -> list[dict]:
     """The latest episode plus each earlier one that ended within lookback_s of the next one's onset."""
     if not eps:
@@ -79,15 +99,25 @@ def find_firing(prom: PrometheusMetrics, service: str, metric: str, op: str, thr
 def open_live_incident(service: str, metric: str, op: str, threshold: float, for_s: int = 15,
                        since: Optional[str] = None, lookback_s: int = 300, services: Optional[list[str]] = None,
                        prom: Optional[PrometheusMetrics] = None, title: Optional[str] = None,
-                       now: Optional[float] = None) -> tuple[Incident, dict]:
+                       now: Optional[float] = None, floor: float = 0.0) -> tuple[Incident, dict]:
+    """op is '>' or '<' (fixed threshold), or 'x>' (relative: above `threshold` times the metric's own baseline
+    median and above `floor`)."""
     prom = prom or PrometheusMetrics()
     now = datetime.now(timezone.utc).timestamp() if now is None else now
     cutoff = _iso(now)
     since = since or _iso(now - 1800)
-    eps = [e for e in episodes(_points(prom, service, metric, since, cutoff), op, threshold, for_s)
-           if e["fired"] <= now]
+    if op == "x>":
+        raw = _points(prom, service, metric, _iso(_ts(since) - BASELINE_S - BASELINE_GAP_S), cutoff)
+        values = dict(raw)
+        eps = [{**e, "value": values.get(e["fired"], e["value"])}
+               for e in episodes(relative(raw, threshold, floor), ">", 1.0, for_s) if e["fired"] >= _ts(since)]
+        condition = f"{metric} > {threshold:g}x its 30-min median (and > {floor:g}) for {for_s}s"
+    else:
+        eps = episodes(_points(prom, service, metric, since, cutoff), op, threshold, for_s)
+        condition = f"{metric} {op} {threshold:g} for {for_s}s"
+    eps = [e for e in eps if e["fired"] <= now]
     if not eps:
-        raise LookupError(f"alert {service} {metric} {op} {threshold:g} for {for_s}s has not fired since {since}")
+        raise LookupError(f"alert {service} {condition} has not fired since {since}")
     ch = chain(eps, lookback_s)
     first = ch[0]
     fired_at = _iso(first["fired"])
@@ -98,13 +128,13 @@ def open_live_incident(service: str, metric: str, op: str, threshold: float, for
     inc = Incident(
         incident_id=iid,
         alert=Alert(alert_id=f"ALR-{iid[5:]}", title=title or f"{service} {metric.replace('_', ' ')} high",
-                    service=service, signal=metric, condition=f"{metric} {op} {threshold:g} for {for_s}s",
+                    service=service, signal=metric, condition=condition,
                     observed_value=first["value"], fired_at=fired_at),
         window_start=start, window_end=cutoff, investigation_cutoff=cutoff, environment="demo-local (live)",
         services=services or ["checkout-svc", "payment-svc"], available_sources=LIVE_SOURCES,
         notes="Live incident opened from a Prometheus alert evaluation. Investigate using the available evidence sources.")
     timing = {
-        "rule": f"{service}:{metric}{op}{threshold:g}:{for_s}",
+        "rule": f"{service}:{metric}{op}{threshold:g}" + (f"@{floor:g}" if op == "x>" else "") + f":{for_s}",
         "created_at": cutoff, "searched_since": since, "lookback_s": lookback_s,
         "episodes_found": len(eps), "episodes_in_incident": len(ch),
         "first_onset_at": _iso(first["onset"]), "first_fired_at": fired_at,

@@ -31,6 +31,13 @@ EXTENDED_ALERTS = ALERTS + [("payment-svc", "latency_p95_ms", ">", 1000.0, 30), 
                             # database health alerts (added after observing that some faults only show up there)
                             ("payment-svc", "db_query_p95_ms", ">", 200.0, 30),
                             ("payment-svc", "db_pool_wait_p95_ms", ">", 200.0, 30)]
+# --alerts relative: the standard user-facing alerts plus baseline-relative rules (no fixed DB thresholds): a metric
+# above 5x its own median of the 30 minutes before (ending 5 minutes earlier) and above an absolute floor, for 30 s.
+# The same rule is applied to every latency and database metric of both services; factor and floors were chosen
+# before the relative rules were first tested and are not fitted to any fault.
+RELATIVE_ALERTS = ALERTS + [(svc, m, "x>", 5.0, 30, floor) for svc in ("checkout-svc", "payment-svc")
+                            for m, floor in (("latency_p95_ms", 300.0), ("db_query_p95_ms", 50.0),
+                                             ("db_pool_wait_p95_ms", 50.0)) if svc == "payment-svc" or m == "latency_p95_ms"]
 FAULTS = ["retry-policy", "index-migration", "endpoint-port", "payment-stop", "pool-override", "pool-fastpath"]
 
 
@@ -64,7 +71,7 @@ def main():
     ap.add_argument("--faults", default=",".join(FAULTS))
     ap.add_argument("--out", default=str(ROOT / "runs" / "live_faults"))
     ap.add_argument("--settle", type=int, default=330, help="seconds of healthy traffic before injecting (longer than the 5-min incident lookback, so the previous fault is outside the window)")
-    ap.add_argument("--alerts", choices=["standard", "extended"], default="standard")
+    ap.add_argument("--alerts", choices=["standard", "extended", "relative"], default="standard")
     ap.add_argument("--config", default="configs/frozen_v1.yaml", help="investigator settings (dev_v2.yaml adds the change check)")
     a = ap.parse_args()
     import yaml
@@ -114,10 +121,12 @@ def main():
         inc, timing, deadline = None, None, time.time() + 240
         while inc is None and time.time() < deadline:
             time.sleep(15)
-            for svc, metric, op, thr, for_s in (EXTENDED_ALERTS if a.alerts == "extended" else ALERTS):
+            rules = {"extended": EXTENDED_ALERTS, "relative": RELATIVE_ALERTS}.get(a.alerts, ALERTS)
+            for svc, metric, op, thr, for_s, *floor in rules:
                 try:
                     # the incident is created here: its cutoff is now, its window starts before the first episode
-                    inc, timing = open_live_incident(svc, metric, op, thr, for_s, since=ev["at"])
+                    inc, timing = open_live_incident(svc, metric, op, thr, for_s, since=ev["at"],
+                                                     floor=floor[0] if floor else 0.0)
                     break
                 except LookupError:
                     continue

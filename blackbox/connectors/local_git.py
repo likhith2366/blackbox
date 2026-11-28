@@ -121,7 +121,10 @@ class LocalGitConnector:
         except (LookupError, subprocess.TimeoutExpired) as exc:
             return BackendResult(status="empty", total_matches=0, error=f"commit {s} not in {self.dir}: {str(exc)[:120]}")
         h, ad, cd, an, body = meta.split(_SEP, 4)
-        text = f"commit {h[:7]} {_z(cd)} {an}\n{body.strip()}\nfiles: {files.replace(chr(9), ' ')}\n\n{diff}"
+        from blackbox.evidence import code_checks
+        checks = code_checks.report(diff)       # deterministic warnings about the diff (placed before it, so they fit)
+        text = (f"commit {h[:7]} {_z(cd)} {an}\n{body.strip()}\nfiles: {files.replace(chr(9), ' ')}\n\n"
+                + (checks + "\n" if checks else "") + diff)
         return BackendResult(status="ok", total_matches=1, records=[EvidenceRecord(
             evidence_id=f"commit:{h[:7]}", source="commits", service=self._services(h) or None,
             event_time=_z(ad), available_time=_z(cd), version=h[:7],
