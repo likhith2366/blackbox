@@ -120,3 +120,26 @@ def test_a_saved_conversation_can_be_continued_after_a_restart(tmp_path, monkeyp
     assert sess.source == {"mode": "run", "run_id": "live_x~retry", "incident_id": None}
     listed = {x["session_id"]: x for x in c.get("/api/chat/sessions").json()}
     assert listed[sid]["can_continue"] and listed[sid]["run_id"] == "live_x~retry"
+
+
+def test_clearing_history_hides_older_runs_and_chats_without_deleting(tmp_path, monkeypatch):
+    import os
+    from fastapi.testclient import TestClient
+    from blackbox.api import server
+    runs = tmp_path / "runs"
+    old = write_run(runs / "live_x" / "old", caller_run())
+    monkeypatch.setattr(server, "RUNS", runs)
+    monkeypatch.setattr(server, "CHAT_DIR", tmp_path / "chat")
+    monkeypatch.setattr(server, "HISTORY_MARK", runs / "_ui_history_since.json")
+    c = TestClient(server.app)
+    sid = c.post("/api/chat/sessions", json={"mode": "run", "run_id": "live_x~old"}).json()["session_id"]
+    for f in [old / "output.json", tmp_path / "chat" / f"{sid}.json"]:
+        os.utime(f, (1000.0, 1000.0))                                    # saved long ago
+    assert len(c.get("/api/v2/investigations").json()) == 1
+    c.post("/api/v2/history/clear")
+    assert c.get("/api/v2/investigations").json() == []
+    assert c.get("/api/chat/sessions").json() == []
+    assert (old / "output.json").exists()                                # nothing deleted
+    assert c.get("/api/v2/investigations/live_x~old").json()["state"] == "cause_found"
+    write_run(runs / "live_x" / "new", caller_run())
+    assert [i["run_id"] for i in c.get("/api/v2/investigations").json()] == ["live_x~new"]

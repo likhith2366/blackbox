@@ -37,9 +37,12 @@ def investigations(all: bool = False) -> list[dict]:
     from blackbox.reporting.summary import summarize
     srv = _srv()
     items = []
+    since = srv.history_since()
     for p in srv.RUNS.rglob("output.json"):
         rel = p.relative_to(srv.RUNS).parts
         if rel[0].startswith(("_", "jira_filed")) or "snapshot_root" in rel or (not all and _is_eval(rel)):
+            continue
+        if p.stat().st_mtime < since:          # saved before the UI history was cleared
             continue
         run_id = srv._run_id(p)
         try:
@@ -151,6 +154,15 @@ def job(job_id: str) -> dict:
             steps.append(text)
     return {"job_id": job_id, "status": j.get("status"), "run_id": j.get("run_id"), "error": j.get("error"),
             "steps": steps}
+
+
+@router.post("/history/clear")
+def clear_history() -> dict:
+    """Start the UI clean: hide every investigation and conversation saved before now. Deletes nothing."""
+    srv = _srv()
+    since = time.time()
+    srv.HISTORY_MARK.write_text(json.dumps({"since": since}), encoding="utf-8")
+    return {"since": since}
 
 
 @router.get("/rules")

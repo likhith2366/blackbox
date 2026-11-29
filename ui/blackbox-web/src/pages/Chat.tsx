@@ -49,7 +49,6 @@ function Sidebar({ active, refreshKey }: { active?: string; refreshKey: number }
 // ------------------------------------------------------------------ right: pick what to talk about
 function Picker() {
   const inv = useLoad(() => api.investigations(), [])
-  const snaps = useLoad(() => api.snapshotIncidents(), [])
   const [busy, setBusy] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const start = (key: string, fn: () => Promise<ChatSession>) => {
@@ -93,26 +92,10 @@ function Picker() {
           )
         })}
       </div>
-      {(snaps.data?.length ?? 0) > 0 && (
-        <details style={{ marginTop: 18 }}>
-          <summary className="muted small" style={{ cursor: 'pointer' }}>Saved test incidents ({snaps.data!.length})</summary>
-          <div className="pick-grid" style={{ marginTop: 10 }}>
-            {snaps.data!.map((s) => (
-              <button
-                key={s.incident_id}
-                className="pick"
-                disabled={!!busy}
-                onClick={() => start(s.incident_id, () => api.chatStartSnapshot(s.incident_id))}
-              >
-                <div className="row" style={{ gap: 8 }}>
-                  <span className="chip neutral">{s.incident_id}</span>
-                  {busy === s.incident_id && <div className="spinner" />}
-                </div>
-                <div className="pick-title">{s.alert.title}</div>
-              </button>
-            ))}
-          </div>
-        </details>
+      {inv.data && inv.data.length === 0 && (
+        <div className="empty">
+          No incidents yet. Once BlackBox has investigated an alert, you can ask about it here.
+        </div>
       )}
     </div>
   )

@@ -64,10 +64,9 @@ const FILTERS = [
 export function IncidentsPage() {
   const alerts = useLoad(() => api.alerts(), [], 15000)
   const jobs = useLoad(() => api.jobs(), [], 5000)
-  const [showAll, setShowAll] = useState(false)
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['key']>('all')
   const [limit, setLimit] = useState(12)
-  const list = useLoad(() => api.investigations(showAll), [showAll], 20000)
+  const list = useLoad(() => api.investigations(), [], 20000)
 
   const running = (jobs.data ?? []).filter((j) => ['queued', 'running', 'waiting_gpu'].includes(j.status))
   const items = (list.data ?? []).filter((i) =>
@@ -128,7 +127,7 @@ export function IncidentsPage() {
         {list.loading && !list.data ? (
           <Loading what="investigations" />
         ) : items.length === 0 ? (
-          <div className="empty">No investigations here yet.</div>
+          <div className="empty">No investigations yet. When an alert fires, press Investigate and the result appears here.</div>
         ) : (
           <div className="list">
             {items.slice(0, limit).map((it) => (
@@ -142,11 +141,6 @@ export function IncidentsPage() {
               Show more ({items.length - limit})
             </button>
           )}
-          <span className="spacer" />
-          <label className="muted small row" style={{ gap: 6, cursor: 'pointer' }}>
-            <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
-            Include evaluation runs
-          </label>
         </div>
       </div>
     </div>

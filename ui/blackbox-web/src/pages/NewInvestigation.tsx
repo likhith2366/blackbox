@@ -71,10 +71,10 @@ export function NewInvestigationPage() {
         </p>
       </div>
 
-      <div className="section">
-        <div className="section-title">Saved test incidents</div>
+      <details className="section">
+        <summary className="muted small" style={{ cursor: 'pointer' }}>Saved test incidents (frozen evidence, for testing)</summary>
         {snaps.loading && !snaps.data && <Loading what="saved incidents" />}
-        <div className="list">
+        <div className="list" style={{ marginTop: 10 }}>
           {(snaps.data ?? []).map((s) => (
             <div key={s.incident_id} className="item" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
               <span className="chip neutral">{s.incident_id}</span>
@@ -89,7 +89,7 @@ export function NewInvestigationPage() {
             </div>
           ))}
         </div>
-      </div>
+      </details>
 
       <details className="section">
         <summary className="muted small" style={{ cursor: 'pointer' }}>Options</summary>

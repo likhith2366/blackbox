@@ -33,6 +33,16 @@ JOBS_DIR = RUNS / "ui_jobs"
 CONFIG = REPO / "configs" / "dev.yaml"
 SETTINGS = {"standard": CONFIG, "improved": REPO / "configs" / "dev_v3e.yaml"}   # improved = development options
 DEFAULT_REPO = "likhith2366/blackbox-demo-shop"
+# The UI shows only investigations and conversations saved after this mark ("start clean"). Nothing is deleted:
+# older runs stay on disk and remain reachable by id; they are just not listed.
+HISTORY_MARK = RUNS / "_ui_history_since.json"
+
+
+def history_since() -> float:
+    try:
+        return float(json.loads(HISTORY_MARK.read_text(encoding="utf-8"))["since"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0.0
 HIDDEN_META = ("answer", "score", "scenario", "fault", "controller")   # never sent to the browser
 
 app = FastAPI(title="BlackBox API", docs_url="/api/docs", openapi_url="/api/openapi.json")
@@ -370,7 +380,9 @@ def _chat_reopen(sid: str):
 @app.get("/api/chat/sessions")
 def chat_list() -> list[dict]:
     out = []
-    for f in sorted(CHAT_DIR.glob("*.json"), reverse=True)[:30] if CHAT_DIR.exists() else []:
+    since = history_since()
+    files = [f for f in CHAT_DIR.glob("*.json") if f.stat().st_mtime >= since] if CHAT_DIR.exists() else []
+    for f in sorted(files, reverse=True)[:30]:
         try:
             d = json.loads(f.read_text(encoding="utf-8"))
         except (OSError, ValueError):
