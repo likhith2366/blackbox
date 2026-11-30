@@ -143,7 +143,7 @@ def check_alerts() -> dict:
         ended_ago = now - datetime.fromisoformat(last_end.replace("Z", "+00:00")).timestamp() if last_end else 1e9
         out.append({"rule": rule_string(rule), "service": svc, "symptom": SYMPTOM.get(metric, metric.replace("_", " ") + " high"),
                     "metric": metric, "condition": inc.alert.condition, "value": inc.alert.observed_value,
-                    "since": timing["first_fired_at"], "firing": ended_ago < 30})
+                    "since": timing["first_fired_at"], "ended": last_end or None, "firing": ended_ago < 30})
     # one alert per service and symptom (fixed and relative rules can both fire on the same metric)
     seen, unique = set(), []
     for a in sorted(out, key=lambda a: a["since"]):

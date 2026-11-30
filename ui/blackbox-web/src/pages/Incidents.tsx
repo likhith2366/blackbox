@@ -18,19 +18,22 @@ function AlertRow({ a }: { a: FiringAlert }) {
       })
   }
   return (
-    <div className="alert-card">
+    <div className={`alert-card${a.firing ? '' : ' stopped'}`}>
       <span className={`pulse${a.firing ? '' : ' quiet'}`} />
       <div>
         <div style={{ fontWeight: 600 }}>
           {a.service}: {a.symptom}
         </div>
         <div className="muted small">
-          {a.firing ? 'Firing' : 'Fired'} since {ago(a.since)} · {a.condition}
+          {a.firing
+            ? `Firing since ${ago(a.since)}`
+            : `Stopped ${ago(a.ended)} · was firing for ${Math.max(1, Math.round((Date.parse(a.ended ?? a.since) - Date.parse(a.since)) / 60000))} min`}{' '}
+          · {a.condition}
         </div>
         {err && <div className="error small" style={{ marginTop: 8 }}>{err}</div>}
       </div>
       <div className="spacer" />
-      <button className="btn primary" disabled={busy} onClick={start}>
+      <button className={`btn${a.firing ? ' primary' : ''}`} disabled={busy} onClick={start}>
         {busy ? 'Starting…' : 'Investigate'}
       </button>
     </div>
@@ -98,10 +101,26 @@ export function IncidentsPage() {
           <div className="empty">Monitoring is not running, so live alerts cannot be checked. Start the demo stack to see them here.</div>
         ) : (alerts.data?.alerts.length ?? 0) === 0 ? (
           <div className="empty">No alerts in the last 10 minutes. Everything looks healthy.</div>
+        ) : alerts.data!.alerts.filter((a) => a.firing).length === 0 ? (
+          <div className="empty">Nothing is firing right now. Everything looks healthy.</div>
         ) : (
-          alerts.data!.alerts.map((a) => <AlertRow key={a.rule} a={a} />)
+          alerts.data!.alerts.filter((a) => a.firing).map((a) => <AlertRow key={a.rule} a={a} />)
         )}
       </div>
+
+      {(alerts.data?.alerts ?? []).some((a) => !a.firing) && (
+        <div className="section">
+          <div className="section-title">
+            <span>Recently stopped</span>
+            <span className="muted small" style={{ fontWeight: 400 }}>
+              fired in the last 10 minutes; you can still investigate them
+            </span>
+          </div>
+          {alerts.data!.alerts.filter((a) => !a.firing).map((a) => (
+            <AlertRow key={a.rule} a={a} />
+          ))}
+        </div>
+      )}
 
       {running.length > 0 && (
         <div className="section">

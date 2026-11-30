@@ -59,6 +59,7 @@ export interface FiringAlert {
   condition: string
   value: number
   since: string
+  ended?: string | null
   firing: boolean
 }
 
