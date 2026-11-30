@@ -155,3 +155,13 @@ def test_alerts_come_from_the_background_checker(monkeypatch):
     assert r["alerts"] == [{"service": "payment-svc"}] and r["check_every_s"] == 15 and calls == []
     monkeypatch.setitem(v2._WATCH, "checked_at", 0.0)                     # stale: checks directly instead
     assert v2.alerts()["alerts"] == [] and calls == [1]
+
+
+def test_errors_in_logs_rule_is_watched_and_worded():
+    from blackbox.evidence.alert_rules import UI, rule_string
+    from blackbox.reporting.jira_bug import severity, title
+    assert "checkout-svc:error_logs_per_s>0.2:30" in [rule_string(r) for r in UI]
+    assert summary.plain_alert("error_logs_per_s > 0.2 for 30s") == "Errors written to the logs above 12 per minute for 30 s"
+    alert = {"service": "checkout-svc", "signal": "error_logs_per_s", "observed_value": 1.6}
+    assert severity(alert, []) == "SEV2"
+    assert title(alert, {}, [], [], False) == "[SEV2] checkout-svc: errors in logs — cause not identified yet"

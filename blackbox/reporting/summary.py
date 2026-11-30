@@ -27,7 +27,8 @@ SOURCE_LABEL = {"logs": "Log", "metrics": "Metric", "traces": "Trace", "deployme
 
 
 METRIC_WORDS = {"error_rate": "Error rate", "latency_p95_ms": "Response time (p95)", "latency_p50_ms": "Response time",
-                "db_query_p95_ms": "Database query time (p95)", "db_pool_wait_p95_ms": "Wait for a database connection (p95)"}
+                "db_query_p95_ms": "Database query time (p95)", "db_pool_wait_p95_ms": "Wait for a database connection (p95)",
+                "error_logs_per_s": "Errors written to the logs"}
 
 
 def plain_alert(condition: str) -> str:
@@ -42,7 +43,8 @@ def plain_alert(condition: str) -> str:
     if m:
         what = METRIC_WORDS.get(m.group(1), m.group(1).replace("_", " "))
         val = f"{float(m.group(3)) * 100:g}%" if m.group(1) == "error_rate" else \
-            (f"{m.group(3)} ms" if m.group(1).endswith("_ms") else m.group(3))
+            (f"{m.group(3)} ms" if m.group(1).endswith("_ms") else
+             f"{float(m.group(3)) * 60:g} per minute" if m.group(1).endswith("_per_s") else m.group(3))
         return f"{what} {'above' if m.group(2) == '>' else 'below'} {val} for {m.group(4)} s"
     return c
 

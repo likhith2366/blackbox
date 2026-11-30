@@ -16,8 +16,12 @@ EXTENDED = STANDARD + [("payment-svc", "latency_p95_ms", ">", 1000.0, 30), ("che
 RELATIVE = STANDARD + [(svc, m, "x>", 5.0, 30, floor) for svc in ("checkout-svc", "payment-svc")
                        for m, floor in (("latency_p95_ms", 300.0), ("db_query_p95_ms", 50.0),
                                         ("db_pool_wait_p95_ms", 50.0)) if svc == "payment-svc" or m == "latency_p95_ms"]
-# the UI watches the relative set plus payment-svc errors (a failing payment service is worth a page by itself)
-UI = RELATIVE + [("payment-svc", "error_rate", ">", 0.10, 15)]
+# errors written to the logs (each service publishes the rate of its ERROR log lines as error_logs_per_s): catches
+# failures that never show in the request metrics above, e.g. a broken cart action or problems the web shop reports
+LOGS = [(svc, "error_logs_per_s", ">", 0.2, 30) for svc in ("checkout-svc", "payment-svc")]
+# the UI watches the relative set, payment-svc errors (a failing payment service is worth a page by itself) and
+# errors in the logs
+UI = RELATIVE + [("payment-svc", "error_rate", ">", 0.10, 15)] + LOGS
 
 
 def rule_string(rule: tuple) -> str:

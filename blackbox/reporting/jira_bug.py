@@ -203,7 +203,8 @@ def related_tickets(cited: list[dict], project: Optional[str] = None) -> list[st
 
 # ------------------------------------------------------------------ the title, as an engineer would write it
 SYMPTOM = {"error_rate": "requests failing", "latency_p95_ms": "slow responses", "latency_p50_ms": "slow responses",
-           "db_query_p95_ms": "slow database queries", "db_pool_wait_p95_ms": "waiting for database connections"}
+           "db_query_p95_ms": "slow database queries", "db_pool_wait_p95_ms": "waiting for database connections",
+           "error_logs_per_s": "errors in logs"}
 
 
 def _signal(alert: dict) -> str:
@@ -217,6 +218,8 @@ def severity(alert: dict, cited: list[dict]) -> str:
                   for r in cited)
     if signal == "error_rate":
         return "SEV1" if stopped or (isinstance(value, (int, float)) and value >= 0.5) else "SEV2"
+    if signal == "error_logs_per_s":                 # something is failing for users, but requests still answer
+        return "SEV2"
     return "SEV3"
 
 
