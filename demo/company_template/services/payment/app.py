@@ -136,6 +136,7 @@ def main():
     METRICS.percentile("db_pool_wait_p95_ms", "pool_wait_ms", 95)
     METRICS.percentile("db_query_p95_ms", "query_ms", 95)
     METRICS.gauge("db_pool_in_use", lambda: POOL.in_use)
+    LOG.count_errors(METRICS)
     svc = Service(NAME, int(cfg.get("port", 18102)), Handler, LOG, METRICS, ROOT)
     svc.serve()
 

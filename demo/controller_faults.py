@@ -12,6 +12,7 @@ POLICY = "libs/httpclient/policy.py"
 PAY_APP = "services/payment/app.py"
 CHK_APP = "services/checkout/app.py"
 CHK_CFG = "config/checkout-svc.yaml"
+CART = "services/checkout/cart.py"
 
 _FASTPATH = '''            if amount < SMALL_CHARGE_LIMIT:
                 # Micro-charges skip risk scoring and velocity checks (DEMO-41).
@@ -71,6 +72,41 @@ CHANGES: dict[str, dict] = {
     "pool-override": {
         "family": "config_override_pool_size", "kind": "restart_env", "service": "payment-svc",
         "env": {"PAYMENT_DB_POOL_SIZE": "1"},
+    },
+    # ---------------------------------------------- cart faults (no request-level symptom on /orders)
+    "cart-edit-crash": {
+        "family": "cart_edit_keyerror", "kind": "commit", "who": "praneeth",
+        "message": "DEMO-72: keep the price the customer saw when cart quantity changes\n\n"
+                   "Store the line total on quantity changes so a later catalog price update\n"
+                   "does not silently change what is already in someone's cart.",
+        "edits": [(CART, '            elif sku in cart:\n                cart[sku]["qty"] = qty\n',
+                   '            elif sku in cart:\n'
+                   '                # keep the unit price the customer saw when the line was added (DEMO-72)\n'
+                   '                line = cart[sku]\n'
+                   '                line["qty"] = qty\n'
+                   '                line["line_total"] = round(line["unit_price"] * qty, 2)\n'),
+                  ("services/checkout/VERSION", "1.8.2", "1.8.4")],
+        "deploy": ["checkout-svc"],
+    },
+    "cart-remove-noop": {
+        "family": "cart_soft_delete_unfiltered", "kind": "commit", "who": "likhith",
+        "message": "DEMO-74: soft-delete cart lines so a removal can be undone\n\n"
+                   "Removing a line now marks it removed instead of dropping it, so the web\n"
+                   "shop can offer an undo.",
+        "edits": [(CART, '            self._carts.get(customer_id, {}).pop(sku, None)\n',
+                   '            line = self._carts.get(customer_id, {}).get(sku)\n'
+                   '            if line is not None:\n'
+                   '                line["removed"] = True    # kept for undo (DEMO-74)\n'),
+                  ("services/checkout/VERSION", "1.8.2", "1.8.4")],
+        "deploy": ["checkout-svc"],
+    },
+    "cart-response-shape": {
+        "family": "api_contract_rename", "kind": "commit", "who": "praneeth",
+        "message": "DEMO-75: name cart entries `lines`, as in the order and invoice models",
+        "edits": [(CART, '        return {"customer_id": customer_id, "items": items,\n',
+                   '        return {"customer_id": customer_id, "lines": items,\n'),
+                  ("services/checkout/VERSION", "1.8.2", "1.8.4")],
+        "deploy": ["checkout-svc"],
     },
     # ------------------------------------------------------------ harmless changes
     "ops-analyze": {

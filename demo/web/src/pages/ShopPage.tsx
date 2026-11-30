@@ -1,16 +1,26 @@
-import { useMemo, useState } from 'react'
-import { CHECKOUT_BASE, controlHealth, isScenarioCapture, postOrder, serviceHealth } from '../lib/api'
-import type { ControlHealth, OrderRequest } from '../lib/api'
-import { CATALOG, MAX_QTY, lineAmount, money, type Product } from '../lib/catalog'
+import { useCallback, useEffect, useState } from 'react'
+import {
+  CHECKOUT_BASE,
+  controlHealth,
+  getCart,
+  getProducts,
+  isScenarioCapture,
+  postOrder,
+  removeFromCart,
+  reportProblem,
+  serviceHealth,
+  setCartQty,
+} from '../lib/api'
+import type { Cart, ControlHealth, OrderRequest, Product } from '../lib/api'
+import { MAX_QTY, money } from '../lib/catalog'
 import { fmtMs, isOk, type HttpOutcome } from '../lib/http'
 import { usePoll } from '../lib/usePoll'
 import { RawBody, StatusBadge } from '../components/HttpResult'
 import { Card, Empty, Notice, Spinner } from '../components/ui'
 
-type Cart = Record<string, number>
-
 interface Attempt {
   order: OrderRequest
+  name: string
   outcome?: HttpOutcome // undefined while in flight
 }
 
@@ -83,7 +93,7 @@ function friendly(o: HttpOutcome): string {
 function AttemptRow({ a }: { a: Attempt }) {
   const o = a.outcome
   const [open, setOpen] = useState(false)
-  const name = CATALOG.find((p) => p.sku === a.order.item)?.name ?? a.order.item
+  const name = a.name
   return (
     <li className="order-line" style={{ flexWrap: 'wrap' }}>
       <span className="what">
@@ -113,9 +123,30 @@ function AttemptRow({ a }: { a: Attempt }) {
   )
 }
 
+export function customerIdForThisBrowser(): number {
+  try {
+    const saved = Number(localStorage.getItem('shop.customer'))
+    if (Number.isInteger(saved) && saved > 0) return saved
+    const id = 1 + Math.floor(Math.random() * 20000)
+    localStorage.setItem('shop.customer', String(id))
+    return id
+  } catch {
+    return 1 + Math.floor(Math.random() * 20000)
+  }
+}
+
+/** The same check the shop client in demo/loadgen.py makes before showing a cart. */
+function cartFrom(o: HttpOutcome): Cart | null {
+  const b = o.bodyJson as Partial<Cart> | undefined
+  return b && Array.isArray(b.items) ? (b as Cart) : null
+}
+
 export function ShopPage() {
-  const [cart, setCart] = useState<Cart>({})
-  const [customerId] = useState(() => String(1 + Math.floor(Math.random() * 20000)))
+  const [cid] = useState(customerIdForThisBrowser)
+  const [products, setProducts] = useState<Product[] | null>(null)
+  const [cart, setCart] = useState<Cart | null>(null)
+  const [cartBusy, setCartBusy] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
   const [note, setNote] = useState('')
   const [attempts, setAttempts] = useState<Attempt[]>([])
   const [submitting, setSubmitting] = useState(false)
@@ -125,51 +156,140 @@ export function ShopPage() {
     lockPoll.outcome && isOk(lockPoll.outcome) ? (lockPoll.outcome.bodyJson as ControlHealth).lock : null
   const captureRunning = isScenarioCapture(lock)
 
-  const lines = useMemo(
-    () =>
-      CATALOG.filter((p) => (cart[p.sku] ?? 0) > 0).map((p) => ({
-        p,
-        qty: cart[p.sku],
-        amount: lineAmount(p.price, cart[p.sku]),
-      })),
-    [cart],
+  /** Report what went wrong to the shop team and tell the customer in plain words. */
+  const fail = useCallback(
+    (message: string, action: string, shown: string, detail?: string) => {
+      reportProblem(message, action, cid, detail)
+      setProblem(shown)
+    },
+    [cid],
   )
-  const total = lines.reduce((s, l) => s + l.amount, 0)
-  const cid = Number(customerId)
-  const cidValid = Number.isInteger(cid) && cid > 0
 
-  const setQty = (sku: string, n: number) => setCart((c) => ({ ...c, [sku]: n }))
+  // one cart call: returns the new cart, or null after reporting the problem
+  const cartCall = useCallback(
+    async (action: string, call: () => Promise<HttpOutcome>, shown: string): Promise<Cart | null> => {
+      const o = await call()
+      if (!isOk(o)) {
+        fail(o.status ? `${action} failed (HTTP ${o.status})` : `${action} failed: no response`, action, shown, o.bodyText)
+        return null
+      }
+      const c = cartFrom(o)
+      if (!c) {
+        fail('cart could not be shown: response has no items list', action, shown, o.bodyText)
+        return null
+      }
+      return c
+    },
+    [fail],
+  )
+
+  const refresh = useCallback(async () => {
+    setCartBusy(true)
+    setProblem(null)
+    const c = await cartCall('refresh cart', () => getCart(cid), 'We could not load your cart. Please try again.')
+    if (c) setCart(c)
+    setCartBusy(false)
+  }, [cartCall, cid])
+
+  const [search, setSearch] = useState('')
+  useEffect(() => {
+    const q = search.trim()
+    const action = q ? 'search products' : 'load products'
+    const t = window.setTimeout(async () => {
+      const o = await getProducts(q)
+      const list = (o.bodyJson as { products?: Product[] } | undefined)?.products
+      if (isOk(o) && Array.isArray(list)) setProducts(list)
+      else {
+        setProducts([])
+        fail(`${action} failed (HTTP ${o.status ?? 'no response'})`, action, 'We could not load the products.')
+      }
+    }, q ? 300 : 0)
+    return () => window.clearTimeout(t)
+  }, [search, fail])
+
+  useEffect(() => {
+    void refresh()
+  }, [refresh])
+
+  const qtyOf = (c: Cart | null, sku: string) => c?.items.find((i) => i.sku === sku)?.qty ?? 0
+
+  async function setQty(sku: string, n: number) {
+    const before = qtyOf(cart, sku)
+    const action = n === 0 ? 'remove from cart' : before === 0 ? 'add to cart' : 'change quantity'
+    const shown =
+      action === 'remove from cart'
+        ? 'We could not remove that item. Please try again.'
+        : action === 'add to cart'
+          ? 'We could not add that item. Please try again.'
+          : 'We could not change the quantity. Please try again.'
+    setCartBusy(true)
+    setProblem(null)
+    const c = await cartCall(action, () => (n === 0 ? removeFromCart(cid, sku) : setCartQty(cid, sku, n)), shown)
+    if (c) {
+      setCart(c)
+      if (action === 'remove from cart' && qtyOf(c, sku) > 0)
+        fail('remove from cart did nothing: item still in cart', action, 'That item is still in your cart. Please try again.')
+      else if (action === 'change quantity' && qtyOf(c, sku) !== n)
+        fail('change quantity did nothing: quantity not updated', action, 'The quantity did not change. Please try again.')
+    }
+    setCartBusy(false)
+  }
 
   async function checkout() {
+    if (!cart) return
     setSubmitting(true)
     // checkout-svc accepts one item per order, so each cart line is its own POST /orders.
-    for (const l of lines) {
+    for (const l of cart.items) {
       const order: OrderRequest = {
         order_id: newOrderId(),
         customer_id: cid,
-        item: l.p.sku,
+        item: l.sku,
         qty: l.qty,
-        amount: l.amount,
+        amount: l.line_total,
         currency: 'USD',
         ...(note.trim() ? { note: note.trim() } : {}),
       }
-      setAttempts((xs) => [{ order }, ...xs])
+      setAttempts((xs) => [{ order, name: l.name }, ...xs])
       const outcome = await postOrder(order)
-      setAttempts((xs) => xs.map((x) => (x.order.order_id === order.order_id ? { order, outcome } : x)))
-      if (isOk(outcome)) setCart((c) => ({ ...c, [l.p.sku]: 0 }))
+      setAttempts((xs) => xs.map((x) => (x.order.order_id === order.order_id ? { ...x, outcome } : x)))
+      if (isOk(outcome)) {
+        const c = await cartCall(
+          'remove from cart',
+          () => removeFromCart(cid, l.sku),
+          'Your order was placed, but the cart did not update.',
+        )
+        if (c) setCart(c)
+      }
     }
     setSubmitting(false)
   }
 
+  const lines = cart?.items ?? []
   return (
     <div className="shop-grid">
       <div className="shop-main">
-        <Card title="Products">
-          <div className="products">
-            {CATALOG.map((p) => (
-              <ProductCard key={p.sku} p={p} qty={cart[p.sku] ?? 0} setQty={(n) => setQty(p.sku, n)} />
-            ))}
-          </div>
+        <Card
+          title="Products"
+          aside={
+            <input
+              className="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search products"
+              aria-label="search products"
+            />
+          }
+        >
+          {products && products.length === 0 && search.trim() && <Empty>No products match "{search.trim()}".</Empty>}
+          {!products ? (
+            <Spinner label="Loading products…" />
+          ) : (
+            <div className="products">
+              {products.map((p) => (
+                <ProductCard key={p.sku} p={p} qty={qtyOf(cart, p.sku)} setQty={(n) => void setQty(p.sku, n)} />
+              ))}
+            </div>
+          )}
         </Card>
 
         <Card
@@ -195,21 +315,48 @@ export function ShopPage() {
       </div>
 
       <aside className="shop-side">
-        <Card title="Cart" aside={<CheckoutHealth />}>
-          {lines.length === 0 ? (
+        <Card
+          title="Cart"
+          aside={
+            <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+              <CheckoutHealth />
+              <button className="link" onClick={() => void refresh()} disabled={cartBusy}>
+                Refresh
+              </button>
+            </span>
+          }
+        >
+          {problem && (
+            <Notice tone="warn" title="Something went wrong">
+              {problem}
+            </Notice>
+          )}
+          {!cart ? (
+            cartBusy ? <Spinner label="Loading cart…" /> : <Empty>Cart not available.</Empty>
+          ) : lines.length === 0 ? (
             <Empty>Your cart is empty.</Empty>
           ) : (
             <ul className="cart-lines">
               {lines.map((l) => (
-                <li key={l.p.sku}>
-                  <div>{l.p.name}</div>
-                  <QtyStepper value={l.qty} onChange={(n) => setQty(l.p.sku, n)} label={`quantity of ${l.p.sku}`} />
-                  <div className="mono right">{money(l.amount)}</div>
+                <li key={l.sku}>
+                  <div>
+                    {l.name}{' '}
+                    <button
+                      className="link"
+                      onClick={() => void setQty(l.sku, 0)}
+                      disabled={cartBusy}
+                      aria-label={`remove ${l.name}`}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <QtyStepper value={l.qty} onChange={(n) => void setQty(l.sku, n)} label={`quantity of ${l.sku}`} />
+                  <div className="mono right">{money(l.line_total)}</div>
                 </li>
               ))}
               <li className="cart-total">
                 <span>Total</span>
-                <span className="mono">{money(total)}</span>
+                <span className="mono">{money(cart.total)}</span>
               </li>
             </ul>
           )}
@@ -228,12 +375,16 @@ export function ShopPage() {
 
           <button
             className="btn btn-primary btn-block"
-            disabled={lines.length === 0 || !cidValid || submitting || captureRunning}
+            disabled={lines.length === 0 || submitting || cartBusy || captureRunning}
             onClick={() => void checkout()}
           >
-            {submitting ? <Spinner label="Placing order…" /> : `Place order${lines.length > 1 ? 's' : ''} · ${money(total)}`}
+            {submitting ? (
+              <Spinner label="Placing order…" />
+            ) : (
+              `Place order${lines.length > 1 ? 's' : ''} · ${money(cart?.total ?? 0)}`
+            )}
           </button>
-          <p className="hint">Signed in as customer #{customerId}</p>
+          <p className="hint">Signed in as customer #{cid}</p>
         </Card>
       </aside>
     </div>

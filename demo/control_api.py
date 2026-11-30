@@ -48,6 +48,9 @@ SUPPORTED = {
     "endpoint-port": "checkout config points payment base_url at port 18112 (checkout redeploy)",
     "payment-stop": "operator stops payment-svc",
     "pool-override": "payment-svc restarted with PAYMENT_DB_POOL_SIZE=1 env override",
+    "cart-edit-crash": "checkout-svc cart: changing a quantity crashes (KeyError) (checkout redeploy)",
+    "cart-remove-noop": "checkout-svc cart: Remove marks the line removed but it stays in the cart (checkout redeploy)",
+    "cart-response-shape": "checkout-svc cart API renames items to lines; the web shop cannot show the cart (checkout redeploy)",
     # control: a real, harmless change (no fault); BlackBox should not blame it
     "h-payment-currency-log": "harmless control: payment-svc adds currency to the charge approval log (payment redeploy)",
 }

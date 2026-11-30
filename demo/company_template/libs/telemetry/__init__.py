@@ -45,6 +45,12 @@ class Logger:
         self.service = service
         self.min_level = self.LEVELS.get(level.upper(), 20)
         self._sink = _Sink("logs", service)
+        self._metrics = None
+
+    def count_errors(self, metrics) -> None:
+        """Also publish the rate of ERROR log lines as the metric error_logs_per_s."""
+        self._metrics = metrics
+        metrics.rate("error_logs")
 
     def log(self, level: str, msg: str, **fields) -> None:
         if self.LEVELS.get(level, 20) < self.min_level:
@@ -56,6 +62,8 @@ class Logger:
             rec["span_id"] = span.span_id
         rec.update(fields)
         self._sink.write(rec)
+        if level == "ERROR" and self._metrics is not None:
+            self._metrics.inc("error_logs")
 
     def info(self, msg, **f):
         self.log("INFO", msg, **f)

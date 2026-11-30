@@ -24,6 +24,54 @@ export const postOrder = (o: OrderRequest) =>
 
 export const serviceHealth = (base: string) => httpCall('GET', `${base}/health`, undefined, 4000)
 
+// ---- catalog and cart (checkout-svc) ----
+export interface Product {
+  sku: string
+  name: string
+  price: number
+}
+export interface CartItem {
+  sku: string
+  name: string
+  price: number
+  qty: number
+  line_total: number
+}
+export interface Cart {
+  customer_id: string
+  items: CartItem[]
+  total: number
+}
+const CART_TIMEOUT_MS = 8000
+export const getProducts = (q = '') =>
+  httpCall('GET', `${CHECKOUT_BASE}/products${q ? `?q=${encodeURIComponent(q)}` : ''}`, undefined, CART_TIMEOUT_MS)
+export interface PastOrder {
+  order_id: string
+  item: string
+  qty: number
+  amount: number
+  payment_id: string | null
+  placed_at: string
+}
+export const getOrderHistory = (cid: number) =>
+  httpCall('GET', `${CHECKOUT_BASE}/customers/${cid}/orders`, undefined, CART_TIMEOUT_MS)
+export const getCart = (cid: number) => httpCall('GET', `${CHECKOUT_BASE}/cart/${cid}`, undefined, CART_TIMEOUT_MS)
+export const setCartQty = (cid: number, sku: string, qty: number) =>
+  httpCall('PUT', `${CHECKOUT_BASE}/cart/${cid}/items/${sku}`, { qty }, CART_TIMEOUT_MS)
+export const removeFromCart = (cid: number, sku: string) =>
+  httpCall('DELETE', `${CHECKOUT_BASE}/cart/${cid}/items/${sku}`, undefined, CART_TIMEOUT_MS)
+
+/** Tell checkout-svc about a problem the customer ran into (logged there as an ERROR). Never throws. */
+export function reportProblem(message: string, action: string, customerId?: number, detail?: string) {
+  void httpCall('POST', `${CHECKOUT_BASE}/client-errors`, {
+    message,
+    page: window.location.hash.replace(/^#\/?/, '') || 'shop',
+    action,
+    ...(customerId ? { customer_id: customerId } : {}),
+    ...(detail ? { detail: detail.slice(0, 400) } : {}),
+  }, 4000).catch(() => undefined)
+}
+
 // ---- demo control API (demo/control_api.py) ----
 export interface ServiceHealthBody {
   status: string

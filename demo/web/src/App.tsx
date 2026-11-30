@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { ShopPage } from './pages/ShopPage'
 import { ControlsPage } from './pages/ControlsPage'
+import { OrdersPage } from './pages/OrdersPage'
 
-type Route = 'shop' | 'controls'
+type Route = 'shop' | 'orders' | 'controls'
 
-const routeFromHash = (): Route => (window.location.hash === '#/controls' ? 'controls' : 'shop')
+const routeFromHash = (): Route =>
+  window.location.hash === '#/controls' ? 'controls' : window.location.hash === '#/orders' ? 'orders' : 'shop'
 
 export default function App() {
   const [route, setRoute] = useState<Route>(routeFromHash)
@@ -29,6 +31,9 @@ export default function App() {
             <a href="#/" className={route === 'shop' ? 'active' : ''} aria-current={route === 'shop' ? 'page' : undefined}>
               Shop
             </a>
+            <a href="#/orders" className={route === 'orders' ? 'active' : ''} aria-current={route === 'orders' ? 'page' : undefined}>
+              My orders
+            </a>
             <a
               href="#/controls"
               className={`tab-controls ${route === 'controls' ? 'active' : ''}`}
@@ -47,7 +52,9 @@ export default function App() {
           </div>
         )}
       </header>
-      <main className="content">{route === 'shop' ? <ShopPage /> : <ControlsPage />}</main>
+      <main className="content">
+        {route === 'shop' ? <ShopPage /> : route === 'orders' ? <OrdersPage /> : <ControlsPage />}
+      </main>
     </div>
   )
 }

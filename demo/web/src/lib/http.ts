@@ -26,7 +26,7 @@ export function isOk(o: HttpOutcome): boolean {
 }
 
 export async function httpCall(
-  method: 'GET' | 'POST',
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   url: string,
   body?: unknown,
   timeoutMs?: number,
