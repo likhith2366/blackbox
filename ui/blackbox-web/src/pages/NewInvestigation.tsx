@@ -11,11 +11,11 @@ export function NewInvestigationPage() {
   const [err, setErr] = useState<string | null>(null)
   const [standard, setStandard] = useState(false)
 
-  const go = (key: string, fn: () => Promise<{ job_id: string }>) => {
+  const go = (key: string, fn: () => Promise<{ job_id: string; run_id?: string | null }>) => {
     setBusy(key)
     setErr(null)
     fn()
-      .then((r) => (window.location.hash = link.job(r.job_id)))
+      .then((r) => (window.location.hash = r.run_id ? link.investigation(r.run_id) : link.job(r.job_id)))
       .catch((e: Error) => {
         setErr(e.message)
         setBusy(null)

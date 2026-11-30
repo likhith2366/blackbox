@@ -165,3 +165,31 @@ def test_errors_in_logs_rule_is_watched_and_worded():
     alert = {"service": "checkout-svc", "signal": "error_logs_per_s", "observed_value": 1.6}
     assert severity(alert, []) == "SEV2"
     assert title(alert, {}, [], [], False) == "[SEV2] checkout-svc: errors in logs — cause not identified yet"
+
+
+def test_the_same_case_is_not_investigated_twice(tmp_path, monkeypatch):
+    from blackbox.api import server, v2
+    from blackbox.evidence import live_incident
+
+    def job(jid, fired, status="completed", alert="checkout-svc:error_logs_per_s>0.2:30"):
+        d = tmp_path / jid
+        d.mkdir()
+        (d / "incident_timing.json").write_text(json.dumps({"first_fired_at": fired}), encoding="utf-8")
+        return {"job_id": jid, "status": status, "run_id": f"ui_jobs~{jid}", "created": jid, "dir": str(d),
+                "request": {"mode": "live_stack", "alert": alert}}
+    jobs = {j["job_id"]: j for j in [job("a", "2026-11-30T00:43:59Z"), job("f", "2026-11-30T01:30:00Z", "failed")]}
+    monkeypatch.setattr(server, "JOBS", jobs)
+    args = ("checkout-svc", "error_logs_per_s", ">", 0.2, 30, 0.0)
+    t = v2._ts
+    # a re-reading of the same start (a few seconds apart) is the same case
+    assert v2.find_same_case(*args, t("2026-11-30T00:44:01Z"))["job_id"] == "a"
+    # later start: same case only if the alert kept firing since job a's episode
+    monkeypatch.setattr(live_incident, "open_live_incident",
+                        lambda *a, **k: (None, {"first_fired_at": "2026-11-30T00:43:58Z"}))
+    assert v2.find_same_case(*args, t("2026-11-30T00:55:00Z"))["job_id"] == "a"
+    monkeypatch.setattr(live_incident, "open_live_incident",
+                        lambda *a, **k: (None, {"first_fired_at": "2026-11-30T00:55:00Z"}))   # it stopped in between
+    assert v2.find_same_case(*args, t("2026-11-30T00:55:00Z")) is None
+    # a failed investigation does not count, and another metric is another case
+    assert v2.find_same_case(*args, t("2026-11-30T01:30:01Z")) is None
+    assert v2.find_same_case("checkout-svc", "error_rate", ">", 0.1, 15, 0.0, t("2026-11-30T00:44:00Z")) is None

@@ -141,9 +141,12 @@ def check_alerts() -> dict:
             break
         last_end = max((e["end"] for e in timing["episodes"]), default="")
         ended_ago = now - datetime.fromisoformat(last_end.replace("Z", "+00:00")).timestamp() if last_end else 1e9
+        same = find_same_case(svc, metric, op, thr, for_s, floor[0] if floor else 0.0,
+                              _ts(timing["first_fired_at"]), prom=prom)
         out.append({"rule": rule_string(rule), "service": svc, "symptom": SYMPTOM.get(metric, metric.replace("_", " ") + " high"),
                     "metric": metric, "condition": inc.alert.condition, "value": inc.alert.observed_value,
-                    "since": timing["first_fired_at"], "ended": last_end or None, "firing": ended_ago < 30})
+                    "since": timing["first_fired_at"], "ended": last_end or None, "firing": ended_ago < 30,
+                    "investigation": ({k: same.get(k) for k in ("job_id", "status", "run_id")} if same else None)})
     # one alert per service and symptom (fixed and relative rules can both fire on the same metric)
     seen, unique = set(), []
     for a in sorted(out, key=lambda a: a["since"]):
@@ -154,14 +157,78 @@ def check_alerts() -> dict:
     return {"monitoring": reachable, "alerts": unique}
 
 
+SAME_CASE_S = 60          # two readings of the same alert start may differ by a few seconds (query step alignment)
+
+
+def _ts(iso: str) -> float:
+    return datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()
+
+
+def _job_case(j: dict) -> Optional[tuple[str, str, float]]:
+    """(service, metric, first firing time) of a live investigation that did not fail, else None."""
+    import re
+    req = j.get("request") or {}
+    if req.get("mode") != "live_stack" or j.get("status") in ("failed", "cancelled"):
+        return None
+    m = re.match(r"([\w.-]+):(\w+)", (req.get("alert") or "").replace(" ", ""))
+    timing = Path(j.get("dir") or "") / "incident_timing.json"
+    if not m or not timing.exists():
+        return None
+    try:
+        return m[1], m[2], _ts(json.loads(timing.read_text(encoding="utf-8"))["first_fired_at"])
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def find_same_case(svc: str, metric: str, op: str, thr: float, for_s: int, floor: float, first_fired: float,
+                   prom=None) -> Optional[dict]:
+    """An earlier investigation of the same case, or None. Same case: same service and metric, and the alert has
+    kept firing since the episode that investigation looked at (no quiet gap longer than the 5-minute lookback,
+    the same chaining rule that opens live incidents)."""
+    from blackbox.evidence.live_incident import open_live_incident
+    srv = _srv()
+    with srv.JOBS_LOCK:
+        jobs = sorted(srv.JOBS.values(), key=lambda j: j["created"], reverse=True)
+    for j in jobs:
+        case = _job_case(j)
+        if not case or case[:2] != (svc, metric):
+            continue
+        t = case[2]
+        if abs(t - first_fired) <= SAME_CASE_S:
+            return j
+        if t < first_fired:                  # began earlier: same case only if it never stopped in between
+            since = datetime.fromtimestamp(t - 120, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            try:
+                _, timing = open_live_incident(svc, metric, op, thr, for_s, since=since, prom=prom, floor=floor)
+            except (LookupError, OSError):
+                continue
+            if abs(_ts(timing["first_fired_at"]) - t) <= SAME_CASE_S:
+                return j
+    return None
+
+
 class Investigate(BaseModel):
     rule: str                                  # an alert string from /alerts
+    again: bool = False                        # investigate even if this case was already investigated
 
 
 @router.post("/investigate", status_code=202)
 def investigate(req: Investigate) -> dict:
-    """Start an investigation of a firing alert with the development settings on the live stack."""
+    """Start an investigation of a firing alert with the development settings on the live stack. If the same case
+    was already investigated (or is being investigated), that investigation is returned instead of a new one."""
+    from blackbox.evidence.alert_rules import UI, rule_string
+    from blackbox.evidence.live_incident import open_live_incident
     srv = _srv()
+    rule = next((r for r in UI if rule_string(r) == req.rule.replace(" ", "")), None)
+    if rule is not None and not req.again:
+        svc, metric, op, thr, for_s, *floor = rule
+        try:
+            _, timing = open_live_incident(svc, metric, op, thr, for_s, floor=floor[0] if floor else 0.0)
+            same = find_same_case(svc, metric, op, thr, for_s, floor[0] if floor else 0.0, _ts(timing["first_fired_at"]))
+        except (LookupError, OSError):
+            same = None                        # submit() reports why the alert cannot be opened
+        if same:
+            return {"job_id": same["job_id"], "status": same["status"], "run_id": same.get("run_id"), "existing": True}
     return srv.submit(srv.InvestigationRequest(mode="live_stack", alert=req.rule, settings="improved"))
 
 

@@ -6,12 +6,13 @@ import { ago, ErrorBox, link, Loading, Sev, splitTitle, StateChip, useLoad } fro
 function AlertRow({ a }: { a: FiringAlert }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
-  const start = () => {
+  const done = a.investigation
+  const start = (again = false) => {
     setBusy(true)
     setErr(null)
     api
-      .investigate(a.rule)
-      .then((r) => (window.location.hash = link.job(r.job_id)))
+      .investigate(a.rule, again)
+      .then((r) => (window.location.hash = r.run_id ? link.investigation(r.run_id) : link.job(r.job_id)))
       .catch((e: Error) => {
         setErr(e.message)
         setBusy(false)
@@ -30,12 +31,26 @@ function AlertRow({ a }: { a: FiringAlert }) {
             : `Stopped ${ago(a.ended)} · was firing for ${Math.max(1, Math.round((Date.parse(a.ended ?? a.since) - Date.parse(a.since)) / 60000))} min`}{' '}
           · {a.condition}
         </div>
+        {done && (
+          <div className="small" style={{ marginTop: 4 }}>
+            <span className="chip ok">{done.status === 'completed' ? 'Already investigated' : 'Being investigated'}</span>{' '}
+            <button className="link muted small" disabled={busy} onClick={() => start(true)}>
+              investigate again
+            </button>
+          </div>
+        )}
         {err && <div className="error small" style={{ marginTop: 8 }}>{err}</div>}
       </div>
       <div className="spacer" />
-      <button className={`btn${a.firing ? ' primary' : ''}`} disabled={busy} onClick={start}>
-        {busy ? 'Starting…' : 'Investigate'}
-      </button>
+      {done ? (
+        <a className="btn" href={done.run_id ? link.investigation(done.run_id) : link.job(done.job_id)}>
+          {done.run_id ? 'View result' : 'View progress'}
+        </a>
+      ) : (
+        <button className={`btn${a.firing ? ' primary' : ''}`} disabled={busy} onClick={() => start()}>
+          {busy ? 'Starting…' : 'Investigate'}
+        </button>
+      )}
     </div>
   )
 }
