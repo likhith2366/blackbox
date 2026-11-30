@@ -62,7 +62,7 @@ const FILTERS = [
 ] as const
 
 export function IncidentsPage() {
-  const alerts = useLoad(() => api.alerts(), [], 15000)
+  const alerts = useLoad(() => api.alerts(), [], 5000)
   const jobs = useLoad(() => api.jobs(), [], 5000)
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['key']>('all')
   const [limit, setLimit] = useState(12)
@@ -83,7 +83,15 @@ export function IncidentsPage() {
       </div>
 
       <div className="section">
-        <div className="section-title">Firing now</div>
+        <div className="section-title">
+          <span>Firing now</span>
+          {alerts.data?.monitoring && alerts.data.checked_at && (
+            <span className="muted small" style={{ fontWeight: 400 }}>
+              Checked automatically every {alerts.data.check_every_s ?? 15} s · last check{' '}
+              {new Date(alerts.data.checked_at).toLocaleTimeString()}
+            </span>
+          )}
+        </div>
         {alerts.loading && !alerts.data ? (
           <Loading what="alerts" />
         ) : alerts.data && !alerts.data.monitoring ? (

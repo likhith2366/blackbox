@@ -143,3 +143,15 @@ def test_clearing_history_hides_older_runs_and_chats_without_deleting(tmp_path, 
     assert c.get("/api/v2/investigations/live_x~old").json()["state"] == "cause_found"
     write_run(runs / "live_x" / "new", caller_run())
     assert [i["run_id"] for i in c.get("/api/v2/investigations").json()] == ["live_x~new"]
+
+
+def test_alerts_come_from_the_background_checker(monkeypatch):
+    from blackbox.api import v2
+    calls = []
+    monkeypatch.setattr(v2, "check_alerts", lambda: calls.append(1) or {"monitoring": True, "alerts": []})
+    monkeypatch.setitem(v2._WATCH, "result", {"monitoring": True, "alerts": [{"service": "payment-svc"}]})
+    monkeypatch.setitem(v2._WATCH, "checked_at", __import__("time").time())
+    r = v2.alerts()
+    assert r["alerts"] == [{"service": "payment-svc"}] and r["check_every_s"] == 15 and calls == []
+    monkeypatch.setitem(v2._WATCH, "checked_at", 0.0)                     # stale: checks directly instead
+    assert v2.alerts()["alerts"] == [] and calls == [1]

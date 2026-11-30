@@ -161,7 +161,7 @@ export const api = {
   health: () => get<Health>('/api/health'),
   investigations: (all = false) => get<ListItem[]>(`/api/v2/investigations${all ? '?all=true' : ''}`),
   investigation: (runId: string) => get<Detail>(`/api/v2/investigations/${enc(runId)}`),
-  alerts: () => get<{ monitoring: boolean; alerts: FiringAlert[] }>('/api/v2/alerts'),
+  alerts: () => get<{ monitoring: boolean; alerts: FiringAlert[]; checked_at?: string; check_every_s?: number }>('/api/v2/alerts'),
   investigate: (rule: string) => post<{ job_id: string }>('/api/v2/investigate', { rule }),
   job: (jobId: string) => get<JobStatus>(`/api/v2/jobs/${enc(jobId)}`),
   jobs: () => get<{ job_id: string; status: string; request?: { alert?: string } }[]>('/api/jobs'),

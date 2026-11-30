@@ -798,3 +798,11 @@ threading.Thread(target=_worker, daemon=True, name="gpu-job-worker").start()
 
 from blackbox.api.v2 import router as _v2  # noqa: E402  (simplified UI endpoints)
 app.include_router(_v2)
+
+
+@app.on_event("startup")
+def _start_alert_watcher() -> None:
+    # checks the alert rules every 15 s in the background; detection only (no automatic investigation or Jira)
+    if os.environ.get("BLACKBOX_ALERT_WATCH", "1") != "0":
+        from blackbox.api.v2 import start_alert_watcher
+        start_alert_watcher()

@@ -6,6 +6,7 @@ it adds no investigation logic.
 from __future__ import annotations
 
 import json
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -78,8 +79,43 @@ def investigation(run_id: str) -> dict:
     return out
 
 
+CHECK_EVERY_S = 15
+_WATCH: dict = {"result": None, "checked_at": 0.0, "thread": None}
+_WATCH_LOCK = threading.Lock()
+
+
+def _watch_loop() -> None:
+    """Background checker: evaluates the alert rules every 15 s whether or not anyone has the page open.
+    It only detects and remembers what is firing; it never starts an investigation or files anything."""
+    while True:
+        try:
+            r = check_alerts()
+            with _WATCH_LOCK:
+                _WATCH["result"], _WATCH["checked_at"] = r, time.time()
+        except Exception:                      # a failed check is retried on the next tick
+            pass
+        time.sleep(CHECK_EVERY_S)
+
+
+def start_alert_watcher() -> None:
+    if _WATCH["thread"] is None:
+        t = threading.Thread(target=_watch_loop, name="alert-watcher", daemon=True)
+        _WATCH["thread"] = t
+        t.start()
+
+
 @router.get("/alerts")
 def alerts() -> dict:
+    """What the background checker saw on its last check (at most ~15 s old); checks now if it is not running."""
+    with _WATCH_LOCK:
+        r, at = _WATCH["result"], _WATCH["checked_at"]
+    if r is None or time.time() - at > 3 * CHECK_EVERY_S:
+        r, at = check_alerts(), time.time()
+    return {**r, "checked_at": datetime.fromtimestamp(at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "check_every_s": CHECK_EVERY_S, "watcher": _WATCH["thread"] is not None}
+
+
+def check_alerts() -> dict:
     """Alert rules that fired in the last 10 minutes on the live stack (nothing is opened or saved)."""
     from blackbox.evidence.alert_rules import UI, rule_string
     from blackbox.evidence.live_incident import open_live_incident
