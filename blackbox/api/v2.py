@@ -165,7 +165,8 @@ def _ts(iso: str) -> float:
 
 
 def _job_case(j: dict) -> Optional[tuple[str, str, float]]:
-    """(service, metric, first firing time) of a live investigation that did not fail, else None."""
+    """(service, metric, first firing time) of a live investigation that did not fail, else None. A job can finish
+    while its investigation failed (e.g. the model connection dropped); that does not count as investigated."""
     import re
     req = j.get("request") or {}
     if req.get("mode") != "live_stack" or j.get("status") in ("failed", "cancelled"):
@@ -174,6 +175,12 @@ def _job_case(j: dict) -> Optional[tuple[str, str, float]]:
     timing = Path(j.get("dir") or "") / "incident_timing.json"
     if not m or not timing.exists():
         return None
+    try:                                         # the job finished but its investigation ended in an error
+        out = json.loads((timing.parent / "output.json").read_text(encoding="utf-8"))
+        if out.get("status") == "failed" or (out.get("status") != "completed" and not out.get("report")):
+            return None
+    except (OSError, ValueError):
+        pass                                     # still running: no output yet
     try:
         return m[1], m[2], _ts(json.loads(timing.read_text(encoding="utf-8"))["first_fired_at"])
     except (OSError, ValueError, KeyError):

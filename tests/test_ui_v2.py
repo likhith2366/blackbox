@@ -193,3 +193,10 @@ def test_the_same_case_is_not_investigated_twice(tmp_path, monkeypatch):
     # a failed investigation does not count, and another metric is another case
     assert v2.find_same_case(*args, t("2026-11-30T01:30:01Z")) is None
     assert v2.find_same_case("checkout-svc", "error_rate", ">", 0.1, 15, 0.0, t("2026-11-30T00:44:00Z")) is None
+    # a job that finished but whose investigation failed (model connection dropped) does not count either
+    jobs["g"] = job("g", "2026-11-30T02:00:00Z")
+    (tmp_path / "g" / "output.json").write_text(json.dumps({"status": "failed", "report": {}}), encoding="utf-8")
+    assert v2.find_same_case(*args, t("2026-11-30T02:00:01Z")) is None
+    (tmp_path / "g" / "output.json").write_text(json.dumps({"status": "completed", "report": {"x": 1}}),
+                                                encoding="utf-8")
+    assert v2.find_same_case(*args, t("2026-11-30T02:00:01Z"))["job_id"] == "g"
