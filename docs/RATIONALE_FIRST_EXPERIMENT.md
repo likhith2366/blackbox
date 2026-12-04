@@ -28,7 +28,7 @@ reconcile the two, it will update its hypotheses when it finds relevant change e
 - 3 incidents (INC-0000, INC-9001, INC-9002) × 2 arms × 2 runs = 12 runs.
 - Model settings: qwen3:4b, temperature 0, seed 7, num_ctx 8192, 6 rounds, 12 calls.
 - Runs were sequential with arms interleaved, on 2026-11-23 from 16:02 to 16:48 UTC.
-- Before each run the GPU was under 80 °C and not throttled (readings in `_runner.log`).
+- Before each run the GPU was under 80 °C and not throttled (readings were kept in a local runner log, not committed).
 - All 12 runs completed with no parse failures.
 - Outputs are in `runs/dev_v2b_experiment/`. The analysis is `scripts/analyze_rationale_experiment.py`.
 

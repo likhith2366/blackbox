@@ -1,0 +1,419 @@
+{
+ "session_id": "20261128T190157-9243b7",
+ "title": "payment-svc db pool wait p95 ms high",
+ "incident": {
+  "incident_id": "LIVE-7B75F2",
+  "alert": {
+   "alert_id": "ALR-7B75F2",
+   "title": "payment-svc db pool wait p95 ms high",
+   "service": "payment-svc",
+   "signal": "db_pool_wait_p95_ms",
+   "condition": "db_pool_wait_p95_ms > 5x its 30-min median (and > 50) for 30s",
+   "observed_value": 490.62,
+   "fired_at": "2026-11-28T16:47:21.798Z"
+  },
+  "window_start": "2026-11-28T16:42:21.798Z",
+  "window_end": "2026-11-28T16:47:25.383Z",
+  "investigation_cutoff": "2026-11-28T16:47:25.383Z",
+  "environment": "demo-local (live)",
+  "services": [
+   "checkout-svc",
+   "payment-svc"
+  ],
+  "available_sources": [
+   "logs",
+   "traces",
+   "metrics",
+   "deployments",
+   "builds",
+   "commits",
+   "configs",
+   "tickets"
+  ],
+  "notes": "Live incident opened from a Prometheus alert evaluation. Investigate using the available evidence sources. Questions are answered from the evidence that the earlier investigation retrieved; nothing new is fetched."
+ },
+ "mode": "saved",
+ "prompt_version": "chat_v1@8318c5f55b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "What changed shortly before this incident, and how do I fix it?",
+   "at": 1795892583.6133015,
+   "citations": [],
+   "confidence": null,
+   "verification": null,
+   "tools": [],
+   "seconds": 0.0
+  },
+  {
+   "role": "assistant",
+   "text": "The incident was triggered by a deployment of payment-svc v=2.5.0 (deploy:d-834) at 2026-11-28T16:34:29.305Z, which was followed by a manual restart of v=2.4.1 (deploy:d-837) at 2.4.1 at 2026-11-28T16:46:23.899Z with a change to PAYMENT_DB_POOL_SIZE: (not set) -> 1. The fix is to set PAYMENT_DB_POOL_SIZE to a value greater than 1 to avoid pool starvation.",
+   "at": 1795892583.6178405,
+   "citations": [
+    "deploy:d-834",
+    "deploy:d-837"
+   ],
+   "confidence": "high",
+   "verification": {
+    "verdict": "verified",
+    "cited": 2,
+    "cited_known": 2,
+    "unknown_ids": [],
+    "checked_tokens": [
+     "2.4.1",
+     "2.5.0",
+     "deploy:d-834",
+     "deploy:d-837"
+    ],
+    "unsupported_tokens": [],
+    "unqueried_absence_claims": []
+   },
+   "tools": [
+    {
+     "tool": "list_deployments",
+     "args": {
+      "service": "payment-svc",
+      "start": "2026-11-28T16:42:21.798Z",
+      "end": "2026-11-28T16:47:25.383Z"
+     },
+     "status": "ok",
+     "records": 10,
+     "error": null,
+     "backends": [
+      "demo-deploy-records"
+     ],
+     "ids": [
+      "deploy:d-819",
+      "deploy:d-821",
+      "deploy:d-823",
+      "deploy:d-826",
+      "deploy:d-828",
+      "deploy:d-830",
+      "deploy:d-832",
+      "deploy:d-834",
+      "deploy:d-835",
+      "deploy:d-837"
+     ]
+    },
+    {
+     "tool": "get_build",
+     "args": {
+      "build_id": "b-1214"
+     },
+     "status": "ok",
+     "records": 1,
+     "error": null,
+     "auto": true,
+     "ids": [
+      "build:b-1214"
+     ],
+     "backends": [
+      "demo-deploy-records"
+     ]
+    },
+    {
+     "tool": "get_commit",
+     "args": {
+      "sha": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f"
+     },
+     "status": "ok",
+     "records": 1,
+     "error": null,
+     "auto": true,
+     "ids": [
+      "commit:b7ae74f"
+     ],
+     "backends": [
+      "local-git"
+     ]
+    }
+   ],
+   "seconds": 58.1
+  }
+ ],
+ "incident_timing": null,
+ "evidence": {
+  "deploy:d-819": {
+   "evidence_id": "deploy:d-819",
+   "source": "deployments",
+   "service": "payment-svc",
+   "event_time": "2026-11-26T21:08:44.689Z",
+   "available_time": "2026-11-26T21:08:45.910Z",
+   "version": "2.4.1",
+   "title": "deployment of payment-svc 2.4.1",
+   "content": "2026-11-26T21:08:44.689Z deployment d-819 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded (same build as the previous deployment)",
+   "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-819",
+   "attributes": {
+    "deploy_id": "d-819",
+    "build_id": "b-1214",
+    "commit": "b7ae74f",
+    "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+    "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+    "backend": "demo-deploy-records",
+    "mode": "live",
+    "query": "read deployments.jsonl",
+    "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "deploy:d-821": {
+   "evidence_id": "deploy:d-821",
+   "source": "deployments",
+   "service": "payment-svc",
+   "event_time": "2026-11-26T22:08:06.666Z",
+   "available_time": "2026-11-26T22:08:07.880Z",
+   "version": "2.4.1",
+   "title": "deployment of payment-svc 2.4.1",
+   "content": "2026-11-26T22:08:06.666Z deployment d-821 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded (same build as the previous deployment)",
+   "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-821",
+   "attributes": {
+    "deploy_id": "d-821",
+    "build_id": "b-1214",
+    "commit": "b7ae74f",
+    "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+    "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+    "backend": "demo-deploy-records",
+    "mode": "live",
+    "query": "read deployments.jsonl",
+    "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "deploy:d-823": {
+   "evidence_id": "deploy:d-823",
+   "source": "deployments",
+   "service": "payment-svc",
+   "event_time": "2026-11-27T01:41:36.459Z",
+   "available_time": "2026-11-27T01:41:37.752Z",
+   "version": "2.4.1",
+   "title": "deployment of payment-svc 2.4.1",
+   "content": "2026-11-27T01:41:36.459Z deployment d-823 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded (same build as the previous deployment)",
+   "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-823",
+   "attributes": {
+    "deploy_id": "d-823",
+    "build_id": "b-1214",
+    "commit": "b7ae74f",
+    "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+    "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+    "backend": "demo-deploy-records",
+    "mode": "live",
+    "query": "read deployments.jsonl",
+    "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "deploy:d-826": {
+   "evidence_id": "deploy:d-826",
+   "source": "deployments",
+   "service": "payment-svc",
+   "event_time": "2026-11-27T01:51:51.650Z",
+   "available_time": "2026-11-27T01:51:52.842Z",
+   "version": "2.4.1",
+   "title": "deployment of payment-svc 2.4.1",
+   "content": "2026-11-27T01:51:51.650Z deployment d-826 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded (same build as the previous deployment)",
+   "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-826",
+   "attributes": {
+    "deploy_id": "d-826",
+    "build_id": "b-1214",
+    "commit": "b7ae74f",
+    "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+    "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+    "backend": "demo-deploy-records",
+    "mode": "live",
+    "query": "read deployments.jsonl",
+    "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "deploy:d-828": {
+   "evidence_id": "deploy:d-828",
+   "source": "deployments",
+   "service": "payment-svc",
+   "event_time": "2026-11-27T02:01:18.073Z",
+   "available_time": "2026-11-27T02:01:19.228Z",
+   "version": "2.4.1",
+   "title": "deployment of payment-svc 2.4.1",
+   "content": "2026-11-27T02:01:18.073Z deployment d-828 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded (same build as the previous deployment)",
+   "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-828",
+   "attributes": {
+    "deploy_id": "d-828",
+    "build_id": "b-1214",
+    "commit": "b7ae74f",
+    "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+    "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+    "backend": "demo-deploy-records",
+    "mode": "live",
+    "query": "read deployments.jsonl",
+    "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "deploy:d-830": {
+   "evidence_id": "deploy:d-830",
+   "source": "deployments",
+   "service": "payment-svc",
+   "event_time": "2026-11-28T16:16:08.246Z",
+   "available_time": "2026-11-28T16:16:09.970Z",
+   "version": "2.4.1",
+   "title": "deployment of payment-svc 2.4.1",
+   "content": "2026-11-28T16:16:08.246Z deployment d-830 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded (same build as the previous deployment)",
+   "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-830",
+   "attributes": {
+    "deploy_id": "d-830",
+    "build_id": "b-1214",
+    "commit": "b7ae74f",
+    "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+    "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+    "backend": "demo-deploy-records",
+    "mode": "live",
+    "query": "read deployments.jsonl",
+    "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "deploy:d-832": {
+   "evidence_id": "deploy:d-832",
+   "source": "deployments",
+   "service": "payment-svc",
+   "event_time": "2026-11-28T16:28:53.227Z",
+   "available_time": "2026-11-28T16:28:54.408Z",
+   "version": "2.4.1",
+   "title": "deployment of payment-svc 2.4.1",
+   "content": "2026-11-28T16:28:53.227Z deployment d-832 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded (same build as the previous deployment)",
+   "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-832",
+   "attributes": {
+    "deploy_id": "d-832",
+    "build_id": "b-1214",
+    "commit": "b7ae74f",
+    "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+    "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+    "backend": "demo-deploy-records",
+    "mode": "live",
+    "query": "read deployments.jsonl",
+    "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "deploy:d-834": {
+   "evidence_id": "deploy:d-834",
+   "source": "deployments",
+   "service": "payment-svc",
+   "event_time": "2026-11-28T16:34:29.305Z",
+   "available_time": "2026-11-28T16:34:29.858Z",
+   "version": "2.5.0",
+   "title": "deployment of payment-svc 2.5.0",
+   "content": "2026-11-28T16:34:29.305Z deployment d-834 of payment-svc version 2.5.0 to demo-local build=b-1281 commit=cafbc37 artifact_digest=sha256:ab2dd76db6be4605331689408b1bf560d4f83697989695dcd9be213c96232f32 by deploy-bot (pipeline) status=succeeded",
+   "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-834",
+   "attributes": {
+    "deploy_id": "d-834",
+    "build_id": "b-1281",
+    "commit": "cafbc37",
+    "commit_full": "cafbc373907440a492a202d3b2a40f774e74fdaa",
+    "artifact_digest": "sha256:ab2dd76db6be4605331689408b1bf560d4f83697989695dcd9be213c96232f32",
+    "backend": "demo-deploy-records",
+    "mode": "live",
+    "query": "read deployments.jsonl",
+    "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "deploy:d-835": {
+   "evidence_id": "deploy:d-835",
+   "source": "deployments",
+   "service": "payment-svc",
+   "event_time": "2026-11-28T16:40:35.345Z",
+   "available_time": "2026-11-28T16:40:43.986Z",
+   "version": "2.4.1",
+   "title": "deployment of payment-svc 2.4.1",
+   "content": "2026-11-28T16:40:35.345Z deployment d-835 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by deploy-bot (pipeline) status=succeeded",
+   "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-835",
+   "attributes": {
+    "deploy_id": "d-835",
+    "build_id": "b-1214",
+    "commit": "b7ae74f",
+    "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+    "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+    "backend": "demo-deploy-records",
+    "mode": "live",
+    "query": "read deployments.jsonl",
+    "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "deploy:d-837": {
+   "evidence_id": "deploy:d-837",
+   "source": "deployments",
+   "service": "payment-svc",
+   "event_time": "2026-11-28T16:46:23.899Z",
+   "available_time": "2026-11-28T16:46:24.500Z",
+   "version": "2.4.1",
+   "title": "deployment of payment-svc 2.4.1",
+   "content": "2026-11-28T16:46:23.899Z deployment d-837 of payment-svc version 2.4.1 to demo-local build=b-1214 commit=b7ae74f artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f by operator (manual restart) status=succeeded (same build as the previous deployment) settings changed vs the previous deployment of this service: PAYMENT_DB_POOL_SIZE: (not set) -> 1",
+   "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl#d-837",
+   "attributes": {
+    "deploy_id": "d-837",
+    "build_id": "b-1214",
+    "commit": "b7ae74f",
+    "commit_full": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+    "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+    "backend": "demo-deploy-records",
+    "mode": "live",
+    "query": "read deployments.jsonl",
+    "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\deployments.jsonl"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "build:b-1214": {
+   "evidence_id": "build:b-1214",
+   "source": "builds",
+   "service": "payment-svc",
+   "event_time": "2026-11-20T02:37:16.699Z",
+   "available_time": "2026-11-20T02:37:16.831Z",
+   "version": "2.4.1",
+   "title": "build b-1214 of payment-svc 2.4.1",
+   "content": "build b-1214 service=payment-svc version=2.4.1 commit=b7ae74f40b4cbabbd9f731663eb42bf8b238b75f artifact=payment-svc-2.4.1-b-1214.tar artifact_digest=sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f status=success pipeline=local-build started=2026-11-20T02:37:16.699Z finished=2026-11-20T02:37:16.831Z source_paths=services/__init__.py,services/payment,libs,config/payment-svc.yaml,db",
+   "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\builds\\b-1214.json",
+   "attributes": {
+    "commit": "b7ae74f",
+    "artifact_digest": "sha256:e76674c55b40986869e746e6c0add32eef256b8c6d361d0e804cf8396012f53f",
+    "backend": "demo-deploy-records",
+    "mode": "live",
+    "query": "read builds/b-1214.json",
+    "source_url": "A:\\subjects\\genAI\\final_project\\blackbox\\demo\\.runtime\\builds\\b-1214.json"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "commit:b7ae74f": {
+   "evidence_id": "commit:b7ae74f",
+   "source": "commits",
+   "service": null,
+   "event_time": "2026-11-19T16:30:00.000Z",
+   "available_time": "2026-11-19T16:30:00.000Z",
+   "version": "b7ae74f",
+   "title": "Update CHANGELOG",
+   "content": "commit b7ae74f 2026-11-19T16:30:00.000Z Likhith Vardhan Goruputi\nUpdate CHANGELOG\nfiles: M CHANGELOG.md\n\ndiff --git a/CHANGELOG.md b/CHANGELOG.md\nindex 993a58d..3009623 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -1,14 +1,18 @@\n # Changelog\n \n ## 2026-11\n - DEMO-18: `/charge` is idempotent on `order_id`\n - DEMO-15: pool acquire timeout lowered from 3s to 1s\n - DEMO-12: customer order notes are logged for support\n \n ## 2026-10\n - DEMO-7: shared http client retries connect errors once\n - README with service map\n \n ## 2026-09\n - DEMO-3: customer/time index for payment velocity checks\n - initial import of checkout-svc and payment-svc\n+\n+## Unreleased\n+- runbooks for checkout-svc and payment-svc, on-call and architecture docs\n+- CI workflow, policy tests, ruff config, smoke check script\n",
+   "content_ref": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@b7ae74f",
+   "attributes": {
+    "backend": "local-git",
+    "mode": "live",
+    "query": "git show b7ae74f",
+    "source_url": "A:\\subjects\\genAI\\final_project\\blackbox-demo-shop@b7ae74f",
+    "sha": "b7ae74f40b4cbabbd9f731663eb42bf8b238b75f",
+    "author": "Likhith Vardhan Goruputi"
+   },
+   "truncated": false,
+   "fixture": false
+  }
+ }
+}

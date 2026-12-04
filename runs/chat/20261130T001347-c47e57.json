@@ -1,0 +1,589 @@
+{
+ "session_id": "20261130T001347-c47e57",
+ "title": "checkout-svc: requests failing",
+ "incident": {
+  "incident_id": "LIVE-393864",
+  "alert": {
+   "alert_id": "ALR-393864",
+   "title": "checkout-svc error rate high",
+   "service": "checkout-svc",
+   "signal": "error_rate",
+   "condition": "error_rate > 0.1 for 15s",
+   "observed_value": 1.0,
+   "fired_at": "2026-11-30T00:03:19.808Z"
+  },
+  "window_start": "2026-11-29T23:58:19.808Z",
+  "window_end": "2026-11-30T00:03:59.808Z",
+  "investigation_cutoff": "2026-11-30T00:03:59.808Z",
+  "environment": "demo-local (live)",
+  "services": [
+   "checkout-svc",
+   "payment-svc"
+  ],
+  "available_sources": [
+   "logs",
+   "traces",
+   "metrics",
+   "deployments",
+   "builds",
+   "commits",
+   "configs",
+   "tickets"
+  ],
+  "notes": "Live incident opened from a Prometheus alert evaluation. Investigate using the available evidence sources. Questions are answered from the evidence that the earlier investigation retrieved; nothing new is fetched."
+ },
+ "mode": "saved",
+ "prompt_version": "chat_v1@8318c5f55b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "What went wrong, in simple words?",
+   "at": 1795997673.509249,
+   "citations": [],
+   "confidence": null,
+   "verification": null,
+   "tools": [],
+   "seconds": 0.0
+  },
+  {
+   "role": "assistant",
+   "text": "Checkout service is failing to connect to payment service, returning HTTP 503 (service unavailable) for multiple orders. The error started around 00:02:51Z and continued through 00:03:10Z with a high error rate. Evidence shows payment service is unavailable (HTTP 503) for 15 consecutive orders.",
+   "at": 1795997673.5125048,
+   "citations": [
+    "log:d3b6a29a9d",
+    "log:817b2a7ee8",
+    "log:b387d98dc1",
+    "log:6698714152",
+    "log:97169581e5",
+    "log:ee7df38084",
+    "log:2443ad9fa3",
+    "log:4d36ae8d15",
+    "log:f722e7a619",
+    "log:5323be64a3",
+    "log:86499f7f75",
+    "log:e35f669bbb",
+    "log:2cc236c82a",
+    "log:f1b78bbc76",
+    "log:6ce635d6e1"
+   ],
+   "confidence": "high",
+   "verification": {
+    "verdict": "verified",
+    "cited": 15,
+    "cited_known": 15,
+    "unknown_ids": [],
+    "checked_tokens": [],
+    "unsupported_tokens": [],
+    "unqueried_absence_claims": []
+   },
+   "tools": [
+    {
+     "tool": "search_logs",
+     "args": {
+      "service": "checkout-svc",
+      "start": "2026-11-29T23:58:19.808Z",
+      "end": "2026-11-30T00:03:59.808Z",
+      "level": "ERROR"
+     },
+     "status": "ok",
+     "records": 15,
+     "error": null,
+     "backends": [
+      "loki"
+     ],
+     "ids": [
+      "log:d3b6a29a9d",
+      "log:817b2a7ee8",
+      "log:b387d98dc1",
+      "log:6698714152",
+      "log:97169581e5",
+      "log:ee7df38084",
+      "log:2443ad9fa3",
+      "log:4d36ae8d15",
+      "log:f722e7a619",
+      "log:5323be64a3",
+      "log:86499f7f75",
+      "log:e35f669bbb",
+      "log:2cc236c82a",
+      "log:f1b78bbc76",
+      "log:6ce635d6e1"
+     ]
+    }
+   ],
+   "seconds": 42.1
+  }
+ ],
+ "incident_timing": null,
+ "source": {
+  "mode": "run",
+  "run_id": "ui_jobs~20261130T000359-282d68",
+  "incident_id": null
+ },
+ "evidence": {
+  "log:d3b6a29a9d": {
+   "evidence_id": "log:d3b6a29a9d",
+   "source": "logs",
+   "service": "checkout-svc",
+   "event_time": "2026-11-30T00:02:51.942Z",
+   "available_time": "2026-11-30T00:02:51.942Z",
+   "version": null,
+   "title": "ERROR checkout-svc: payment call timed out after 2000ms",
+   "content": "{\"ts\":\"2026-11-30T00:02:51.942Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment call timed out after 2000ms\",\"trace_id\":\"d3e818391229a2df21a9da8e41c71a39\",\"span_id\":\"2f980f3237459202\",\"order_id\":\"ord-0702415\",\"attempts\":1}",
+   "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795996971942000000",
+   "attributes": {
+    "live": true,
+    "retrieved_at": "2026-11-30T00:05:40.689Z",
+    "backend": "loki",
+    "mode": "live",
+    "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"} |~ `(?i)(error)`",
+    "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+    "labels": {
+     "detected_level": "ERROR",
+     "filename": "/telemetry/logs/checkout-svc.jsonl",
+     "job": "blackbox-demo",
+     "level": "ERROR",
+     "service": "checkout-svc",
+     "service_name": "checkout-svc"
+    },
+    "level": "ERROR",
+    "trace_id": "d3e818391229a2df21a9da8e41c71a39"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "log:817b2a7ee8": {
+   "evidence_id": "log:817b2a7ee8",
+   "source": "logs",
+   "service": "checkout-svc",
+   "event_time": "2026-11-30T00:03:06.457Z",
+   "available_time": "2026-11-30T00:03:06.457Z",
+   "version": null,
+   "title": "ERROR checkout-svc: payment service returned HTTP 503",
+   "content": "{\"ts\":\"2026-11-30T00:03:06.457Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment service returned HTTP 503\",\"trace_id\":\"84aade2d5e5969647438460704688e51\",\"span_id\":\"b2c668b5d3797937\",\"order_id\":\"ord-0702471\",\"attempts\":1,\"body\":\"{\\\"error\\\": \\\"service unavailable\\\"}\"}",
+   "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795996986457000000",
+   "attributes": {
+    "live": true,
+    "retrieved_at": "2026-11-30T00:05:40.689Z",
+    "backend": "loki",
+    "mode": "live",
+    "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"} |~ `(?i)(error)`",
+    "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+    "labels": {
+     "detected_level": "ERROR",
+     "filename": "/telemetry/logs/checkout-svc.jsonl",
+     "job": "blackbox-demo",
+     "level": "ERROR",
+     "service": "checkout-svc",
+     "service_name": "checkout-svc"
+    },
+    "level": "ERROR",
+    "trace_id": "84aade2d5e5969647438460704688e51"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "log:b387d98dc1": {
+   "evidence_id": "log:b387d98dc1",
+   "source": "logs",
+   "service": "checkout-svc",
+   "event_time": "2026-11-30T00:03:06.864Z",
+   "available_time": "2026-11-30T00:03:06.864Z",
+   "version": null,
+   "title": "ERROR checkout-svc: payment service returned HTTP 503",
+   "content": "{\"ts\":\"2026-11-30T00:03:06.864Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment service returned HTTP 503\",\"trace_id\":\"d218b5ae9c355f6d6a41c3da1a602b5a\",\"span_id\":\"ed4f8a9ca864a9fb\",\"order_id\":\"ord-0702472\",\"attempts\":1,\"body\":\"{\\\"error\\\": \\\"service unavailable\\\"}\"}",
+   "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795996986864000000",
+   "attributes": {
+    "live": true,
+    "retrieved_at": "2026-11-30T00:05:40.689Z",
+    "backend": "loki",
+    "mode": "live",
+    "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"} |~ `(?i)(error)`",
+    "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+    "labels": {
+     "detected_level": "ERROR",
+     "filename": "/telemetry/logs/checkout-svc.jsonl",
+     "job": "blackbox-demo",
+     "level": "ERROR",
+     "service": "checkout-svc",
+     "service_name": "checkout-svc"
+    },
+    "level": "ERROR",
+    "trace_id": "d218b5ae9c355f6d6a41c3da1a602b5a"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "log:6698714152": {
+   "evidence_id": "log:6698714152",
+   "source": "logs",
+   "service": "checkout-svc",
+   "event_time": "2026-11-30T00:03:07.310Z",
+   "available_time": "2026-11-30T00:03:07.310Z",
+   "version": null,
+   "title": "ERROR checkout-svc: payment service returned HTTP 503",
+   "content": "{\"ts\":\"2026-11-30T00:03:07.310Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment service returned HTTP 503\",\"trace_id\":\"bb4f5c60c423139ee613d94db37d46af\",\"span_id\":\"4d4061834e2f0353\",\"order_id\":\"ord-0702473\",\"attempts\":1,\"body\":\"{\\\"error\\\": \\\"service unavailable\\\"}\"}",
+   "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795996987310000000",
+   "attributes": {
+    "live": true,
+    "retrieved_at": "2026-11-30T00:05:40.689Z",
+    "backend": "loki",
+    "mode": "live",
+    "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"} |~ `(?i)(error)`",
+    "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+    "labels": {
+     "detected_level": "ERROR",
+     "filename": "/telemetry/logs/checkout-svc.jsonl",
+     "job": "blackbox-demo",
+     "level": "ERROR",
+     "service": "checkout-svc",
+     "service_name": "checkout-svc"
+    },
+    "level": "ERROR",
+    "trace_id": "bb4f5c60c423139ee613d94db37d46af"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "log:97169581e5": {
+   "evidence_id": "log:97169581e5",
+   "source": "logs",
+   "service": "checkout-svc",
+   "event_time": "2026-11-30T00:03:07.840Z",
+   "available_time": "2026-11-30T00:03:07.840Z",
+   "version": null,
+   "title": "ERROR checkout-svc: payment service returned HTTP 503",
+   "content": "{\"ts\":\"2026-11-30T00:03:07.840Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment service returned HTTP 503\",\"trace_id\":\"2ac9755ddf069219b227a41034007da1\",\"span_id\":\"26fc7ae67850304b\",\"order_id\":\"ord-0702474\",\"attempts\":1,\"body\":\"{\\\"error\\\": \\\"service unavailable\\\"}\"}",
+   "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795996987840000000",
+   "attributes": {
+    "live": true,
+    "retrieved_at": "2026-11-30T00:05:40.689Z",
+    "backend": "loki",
+    "mode": "live",
+    "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"} |~ `(?i)(error)`",
+    "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+    "labels": {
+     "detected_level": "ERROR",
+     "filename": "/telemetry/logs/checkout-svc.jsonl",
+     "job": "blackbox-demo",
+     "level": "ERROR",
+     "service": "checkout-svc",
+     "service_name": "checkout-svc"
+    },
+    "level": "ERROR",
+    "trace_id": "2ac9755ddf069219b227a41034007da1"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "log:ee7df38084": {
+   "evidence_id": "log:ee7df38084",
+   "source": "logs",
+   "service": "checkout-svc",
+   "event_time": "2026-11-30T00:03:07.841Z",
+   "available_time": "2026-11-30T00:03:07.841Z",
+   "version": null,
+   "title": "ERROR checkout-svc: payment service returned HTTP 503",
+   "content": "{\"ts\":\"2026-11-30T00:03:07.841Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment service returned HTTP 503\",\"trace_id\":\"517d2efe706f32e3b68358f1b30fd27e\",\"span_id\":\"9b879575d51793aa\",\"order_id\":\"ord-0702475\",\"attempts\":1,\"body\":\"{\\\"error\\\": \\\"service unavailable\\\"}\"}",
+   "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795996987841000000",
+   "attributes": {
+    "live": true,
+    "retrieved_at": "2026-11-30T00:05:40.689Z",
+    "backend": "loki",
+    "mode": "live",
+    "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"} |~ `(?i)(error)`",
+    "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+    "labels": {
+     "detected_level": "ERROR",
+     "filename": "/telemetry/logs/checkout-svc.jsonl",
+     "job": "blackbox-demo",
+     "level": "ERROR",
+     "service": "checkout-svc",
+     "service_name": "checkout-svc"
+    },
+    "level": "ERROR",
+    "trace_id": "517d2efe706f32e3b68358f1b30fd27e"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "log:2443ad9fa3": {
+   "evidence_id": "log:2443ad9fa3",
+   "source": "logs",
+   "service": "checkout-svc",
+   "event_time": "2026-11-30T00:03:07.993Z",
+   "available_time": "2026-11-30T00:03:07.993Z",
+   "version": null,
+   "title": "ERROR checkout-svc: payment service returned HTTP 503",
+   "content": "{\"ts\":\"2026-11-30T00:03:07.993Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment service returned HTTP 503\",\"trace_id\":\"043ccaee1866e14d4c46de52dc4b5a66\",\"span_id\":\"fe7f4ffd54b4c91c\",\"order_id\":\"ord-0702476\",\"attempts\":1,\"body\":\"{\\\"error\\\": \\\"service unavailable\\\"}\"}",
+   "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795996987993000000",
+   "attributes": {
+    "live": true,
+    "retrieved_at": "2026-11-30T00:05:40.689Z",
+    "backend": "loki",
+    "mode": "live",
+    "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"} |~ `(?i)(error)`",
+    "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+    "labels": {
+     "detected_level": "ERROR",
+     "filename": "/telemetry/logs/checkout-svc.jsonl",
+     "job": "blackbox-demo",
+     "level": "ERROR",
+     "service": "checkout-svc",
+     "service_name": "checkout-svc"
+    },
+    "level": "ERROR",
+    "trace_id": "043ccaee1866e14d4c46de52dc4b5a66"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "log:4d36ae8d15": {
+   "evidence_id": "log:4d36ae8d15",
+   "source": "logs",
+   "service": "checkout-svc",
+   "event_time": "2026-11-30T00:03:08.040Z",
+   "available_time": "2026-11-30T00:03:08.040Z",
+   "version": null,
+   "title": "ERROR checkout-svc: payment service returned HTTP 503",
+   "content": "{\"ts\":\"2026-11-30T00:03:08.040Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment service returned HTTP 503\",\"trace_id\":\"249c5a8de0170bc2746d7b688122e35b\",\"span_id\":\"7fdc6932e54af7dc\",\"order_id\":\"ord-0702477\",\"attempts\":1,\"body\":\"{\\\"error\\\": \\\"service unavailable\\\"}\"}",
+   "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795996988040000000",
+   "attributes": {
+    "live": true,
+    "retrieved_at": "2026-11-30T00:05:40.689Z",
+    "backend": "loki",
+    "mode": "live",
+    "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"} |~ `(?i)(error)`",
+    "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+    "labels": {
+     "detected_level": "ERROR",
+     "filename": "/telemetry/logs/checkout-svc.jsonl",
+     "job": "blackbox-demo",
+     "level": "ERROR",
+     "service": "checkout-svc",
+     "service_name": "checkout-svc"
+    },
+    "level": "ERROR",
+    "trace_id": "249c5a8de0170bc2746d7b688122e35b"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "log:f722e7a619": {
+   "evidence_id": "log:f722e7a619",
+   "source": "logs",
+   "service": "checkout-svc",
+   "event_time": "2026-11-30T00:03:08.042Z",
+   "available_time": "2026-11-30T00:03:08.042Z",
+   "version": null,
+   "title": "ERROR checkout-svc: payment service returned HTTP 503",
+   "content": "{\"ts\":\"2026-11-30T00:03:08.042Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment service returned HTTP 503\",\"trace_id\":\"1330fda5e3827b4cac208fed28a1fae7\",\"span_id\":\"1db3ff5ecc9dbb7f\",\"order_id\":\"ord-0702478\",\"attempts\":1,\"body\":\"{\\\"error\\\": \\\"service unavailable\\\"}\"}",
+   "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795996988042000000",
+   "attributes": {
+    "live": true,
+    "retrieved_at": "2026-11-30T00:05:40.689Z",
+    "backend": "loki",
+    "mode": "live",
+    "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"} |~ `(?i)(error)`",
+    "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+    "labels": {
+     "detected_level": "ERROR",
+     "filename": "/telemetry/logs/checkout-svc.jsonl",
+     "job": "blackbox-demo",
+     "level": "ERROR",
+     "service": "checkout-svc",
+     "service_name": "checkout-svc"
+    },
+    "level": "ERROR",
+    "trace_id": "1330fda5e3827b4cac208fed28a1fae7"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "log:5323be64a3": {
+   "evidence_id": "log:5323be64a3",
+   "source": "logs",
+   "service": "checkout-svc",
+   "event_time": "2026-11-30T00:03:08.675Z",
+   "available_time": "2026-11-30T00:03:08.675Z",
+   "version": null,
+   "title": "ERROR checkout-svc: payment service returned HTTP 503",
+   "content": "{\"ts\":\"2026-11-30T00:03:08.675Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment service returned HTTP 503\",\"trace_id\":\"272a40a84d55701e5855ed22fa24c971\",\"span_id\":\"d6429894a4084584\",\"order_id\":\"ord-0702479\",\"attempts\":1,\"body\":\"{\\\"error\\\": \\\"service unavailable\\\"}\"}",
+   "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795996988675000000",
+   "attributes": {
+    "live": true,
+    "retrieved_at": "2026-11-30T00:05:40.689Z",
+    "backend": "loki",
+    "mode": "live",
+    "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"} |~ `(?i)(error)`",
+    "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+    "labels": {
+     "detected_level": "ERROR",
+     "filename": "/telemetry/logs/checkout-svc.jsonl",
+     "job": "blackbox-demo",
+     "level": "ERROR",
+     "service": "checkout-svc",
+     "service_name": "checkout-svc"
+    },
+    "level": "ERROR",
+    "trace_id": "272a40a84d55701e5855ed22fa24c971"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "log:86499f7f75": {
+   "evidence_id": "log:86499f7f75",
+   "source": "logs",
+   "service": "checkout-svc",
+   "event_time": "2026-11-30T00:03:09.156Z",
+   "available_time": "2026-11-30T00:03:09.156Z",
+   "version": null,
+   "title": "ERROR checkout-svc: payment service returned HTTP 503",
+   "content": "{\"ts\":\"2026-11-30T00:03:09.156Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment service returned HTTP 503\",\"trace_id\":\"205ca63db27135794db0b94be30577a9\",\"span_id\":\"f4158949b69723fa\",\"order_id\":\"ord-0702480\",\"attempts\":1,\"body\":\"{\\\"error\\\": \\\"service unavailable\\\"}\"}",
+   "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795996989156000000",
+   "attributes": {
+    "live": true,
+    "retrieved_at": "2026-11-30T00:05:40.689Z",
+    "backend": "loki",
+    "mode": "live",
+    "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"} |~ `(?i)(error)`",
+    "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+    "labels": {
+     "detected_level": "ERROR",
+     "filename": "/telemetry/logs/checkout-svc.jsonl",
+     "job": "blackbox-demo",
+     "level": "ERROR",
+     "service": "checkout-svc",
+     "service_name": "checkout-svc"
+    },
+    "level": "ERROR",
+    "trace_id": "205ca63db27135794db0b94be30577a9"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "log:e35f669bbb": {
+   "evidence_id": "log:e35f669bbb",
+   "source": "logs",
+   "service": "checkout-svc",
+   "event_time": "2026-11-30T00:03:09.875Z",
+   "available_time": "2026-11-30T00:03:09.875Z",
+   "version": null,
+   "title": "ERROR checkout-svc: payment service returned HTTP 503",
+   "content": "{\"ts\":\"2026-11-30T00:03:09.875Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment service returned HTTP 503\",\"trace_id\":\"57e8a970c19b10e7bc65a9d9578fe7c9\",\"span_id\":\"9dfdcde512faefca\",\"order_id\":\"ord-0702481\",\"attempts\":1,\"body\":\"{\\\"error\\\": \\\"service unavailable\\\"}\"}",
+   "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795996989875000000",
+   "attributes": {
+    "live": true,
+    "retrieved_at": "2026-11-30T00:05:40.689Z",
+    "backend": "loki",
+    "mode": "live",
+    "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"} |~ `(?i)(error)`",
+    "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+    "labels": {
+     "detected_level": "ERROR",
+     "filename": "/telemetry/logs/checkout-svc.jsonl",
+     "job": "blackbox-demo",
+     "level": "ERROR",
+     "service": "checkout-svc",
+     "service_name": "checkout-svc"
+    },
+    "level": "ERROR",
+    "trace_id": "57e8a970c19b10e7bc65a9d9578fe7c9"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "log:2cc236c82a": {
+   "evidence_id": "log:2cc236c82a",
+   "source": "logs",
+   "service": "checkout-svc",
+   "event_time": "2026-11-30T00:03:10.078Z",
+   "available_time": "2026-11-30T00:03:10.078Z",
+   "version": null,
+   "title": "ERROR checkout-svc: payment service returned HTTP 503",
+   "content": "{\"ts\":\"2026-11-30T00:03:10.078Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment service returned HTTP 503\",\"trace_id\":\"137101f849677ff018c838357d1a98d8\",\"span_id\":\"3b3981aeb1355b96\",\"order_id\":\"ord-0702482\",\"attempts\":1,\"body\":\"{\\\"error\\\": \\\"service unavailable\\\"}\"}",
+   "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795996990078000000",
+   "attributes": {
+    "live": true,
+    "retrieved_at": "2026-11-30T00:05:40.689Z",
+    "backend": "loki",
+    "mode": "live",
+    "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"} |~ `(?i)(error)`",
+    "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+    "labels": {
+     "detected_level": "ERROR",
+     "filename": "/telemetry/logs/checkout-svc.jsonl",
+     "job": "blackbox-demo",
+     "level": "ERROR",
+     "service": "checkout-svc",
+     "service_name": "checkout-svc"
+    },
+    "level": "ERROR",
+    "trace_id": "137101f849677ff018c838357d1a98d8"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "log:f1b78bbc76": {
+   "evidence_id": "log:f1b78bbc76",
+   "source": "logs",
+   "service": "checkout-svc",
+   "event_time": "2026-11-30T00:03:10.429Z",
+   "available_time": "2026-11-30T00:03:10.429Z",
+   "version": null,
+   "title": "ERROR checkout-svc: payment service returned HTTP 503",
+   "content": "{\"ts\":\"2026-11-30T00:03:10.429Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment service returned HTTP 503\",\"trace_id\":\"d28210b4779f17477d4bd94b11576f2c\",\"span_id\":\"a8405c8c0df567a1\",\"order_id\":\"ord-0702483\",\"attempts\":1,\"body\":\"{\\\"error\\\": \\\"service unavailable\\\"}\"}",
+   "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795996990429000000",
+   "attributes": {
+    "live": true,
+    "retrieved_at": "2026-11-30T00:05:40.689Z",
+    "backend": "loki",
+    "mode": "live",
+    "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"} |~ `(?i)(error)`",
+    "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+    "labels": {
+     "detected_level": "ERROR",
+     "filename": "/telemetry/logs/checkout-svc.jsonl",
+     "job": "blackbox-demo",
+     "level": "ERROR",
+     "service": "checkout-svc",
+     "service_name": "checkout-svc"
+    },
+    "level": "ERROR",
+    "trace_id": "d28210b4779f17477d4bd94b11576f2c"
+   },
+   "truncated": false,
+   "fixture": false
+  },
+  "log:6ce635d6e1": {
+   "evidence_id": "log:6ce635d6e1",
+   "source": "logs",
+   "service": "checkout-svc",
+   "event_time": "2026-11-30T00:03:10.649Z",
+   "available_time": "2026-11-30T00:03:10.649Z",
+   "version": null,
+   "title": "ERROR checkout-svc: payment service returned HTTP 503",
+   "content": "{\"ts\":\"2026-11-30T00:03:10.649Z\",\"level\":\"ERROR\",\"service\":\"checkout-svc\",\"msg\":\"payment service returned HTTP 503\",\"trace_id\":\"f45737382fffb5bd7e01893225a6f05e\",\"span_id\":\"d546d8e545f374d0\",\"order_id\":\"ord-0702484\",\"attempts\":1,\"body\":\"{\\\"error\\\": \\\"service unavailable\\\"}\"}",
+   "content_ref": "loki:http://127.0.0.1:3100#checkout-svc@1795996990649000000",
+   "attributes": {
+    "live": true,
+    "retrieved_at": "2026-11-30T00:05:40.689Z",
+    "backend": "loki",
+    "mode": "live",
+    "query": "{job=\"blackbox-demo\", service=\"checkout-svc\", level=\"ERROR\"} |~ `(?i)(error)`",
+    "source_url": "http://127.0.0.1:3100/loki/api/v1/query_range",
+    "labels": {
+     "detected_level": "ERROR",
+     "filename": "/telemetry/logs/checkout-svc.jsonl",
+     "job": "blackbox-demo",
+     "level": "ERROR",
+     "service": "checkout-svc",
+     "service_name": "checkout-svc"
+    },
+    "level": "ERROR",
+    "trace_id": "f45737382fffb5bd7e01893225a6f05e"
+   },
+   "truncated": false,
+   "fixture": false
+  }
+ }
+}

@@ -67,7 +67,7 @@ It uses no incident ids, SHAs, answer keys or expected mechanisms.
 - 3 incidents × 2 arms × 2 runs = 12 runs.
 - Model settings: qwen3:4b, temperature 0, seed 7, num_ctx 8192, 6 rounds, 12 calls.
 - Runs were sequential with arms interleaved, on 2026-11-23 from 18:15 to 18:52 UTC. Before each run the GPU
-  was below 80 °C and not throttled, and at least 1.5 GB of RAM was free (readings in `_runner.log`).
+  was below 80 °C and not throttled, and at least 1.5 GB of RAM was free (readings were kept in a local runner log, not committed).
 - All 12 completed. Outputs are in `runs/dev_v2c_experiment/`, analysed by `scripts/analyze_gate_experiment.py`.
 
 ## Results

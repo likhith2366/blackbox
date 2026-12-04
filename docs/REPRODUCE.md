@@ -4,6 +4,31 @@ Run every command from the repository root (`A:\subjects\genAI\final_project\bla
 Python 3.11. Commands are listed in dependency order. Steps marked **GPU** call the model
 (Ollama, `qwen3:4b`) and must run one at a time, never in parallel with the demo load generator.
 
+## Final system: local tag `final-v1`
+- **Code:** local tag `final-v1` (commit `f1fbcb7`). It is not yet published.
+- **Config:** `configs/dev_v3e.yaml`.
+- **Model:** `qwen3:4b`, Q4_K_M, digest `359d7dd4bcda…`.
+- **Settings:** temperature 0, seed 7, 8,192-token context.
+- **Frozen evaluation:** results in `results/eval_v1/`; answer keys in `evaluator_private/answer_keys/`.
+- **Live and UI runs:** `runs/live_faults_*`, `runs/ui_jobs/`. A `provenance.json` in each run dir records the
+  revision, config hash and model digest.
+```
+pip install -r requirements.txt
+ollama pull qwen3:4b
+python -m pytest -q                       # software checks only, not diagnosis accuracy
+python -m blackbox.cli investigate --incident INC-3172 --system blackbox --config configs/dev_v3e.yaml --out runs/_manual/bb
+```
+
+**Live demo** (Docker, Node/npm and the demo-shop repository next to this one):
+```
+docker compose -f tools/observability/docker-compose.yml up -d
+python -m demo.telemetry_bridge
+DEMO_TELEMETRY=stack python -m demo.control_api       # fault controller, :8710
+python scripts/start_demo.py                          # BlackBox API :8700, UIs :5173 and :5174
+python -m demo.loadgen --duration 10800 --rps 3       # shopper traffic
+```
+Optional connectors are configured through `.env.local`; see `.env.example` for the variable names.
+
 ## 0. Environment
 ```
 pip install -r requirements.txt          # pydantic 2, requests, fastapi, uvicorn, pyyaml, jsonschema, pytest, pandas, transformers

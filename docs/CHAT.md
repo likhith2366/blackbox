@@ -20,7 +20,7 @@ A conversational front end over the same read-only tools the investigator uses (
   - `POST /api/chat/sessions/{id}/messages` `{text}`;
   - `GET /api/chat/sessions[/{id}]`.
   - Conversations are saved to `runs/chat/<id>.json`. Each answer takes the GPU lock.
-- **UI:** sidebar → **Ask BlackBox**. Screenshot: `docs/live_stack/chat_example.png`.
+- **UI:** sidebar → **Ask BlackBox**.
 
 The first live test (retry-policy fault, `runs/chat/`) answered from 15 Loki error logs:
 - **What it got right:** it identified the checkout errors as payment-svc HTTP 500s.
@@ -47,7 +47,7 @@ Question: "Checkout orders started failing. What changed, and how does that chan
 Every cited id was retrieved, and every concrete detail (versions, ids) appears in the cited records.
 
 **The answer is right about the change and its kind.** It does not say that the retries multiply calls to
-payment-svc. Screenshot: `docs/live_stack/chat_retry_fault_verified.png`.
+payment-svc.
 
 **Fixes that led here:**
 - the verifier now catches "no evidence of recent deployments" without a deployment query;
