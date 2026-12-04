@@ -11,7 +11,7 @@ it investigates runs locally with a Grafana/Loki/Prometheus/Tempo stack, Jenkins
 | Repository | What it holds |
 |---|---|
 | [likhith2366/blackbox](https://github.com/likhith2366/blackbox) | this repository: the investigator, API, web UI, evaluation harness, scenarios and results |
-| [likhith2366/blackbox-demo-shop](https://github.com/likhith2366/blackbox-demo-shop) | the demo company's application code (checkout and payment services, shop UI); BlackBox investigates its commits |
+| [likhith2366/blackbox-demo-shop](https://github.com/likhith2366/blackbox-demo-shop) | the demo company's backend code (checkout and payment services); BlackBox investigates its commits |
 
 **Team.** Likhith Vardhan Goruputi built BlackBox (investigator, synthesis, causal gate, evaluation).
 Praneeth Kadem built the demo application. Bhavana built the integrations (observability stack,
