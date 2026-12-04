@@ -4,8 +4,8 @@ Run every command from the repository root (`A:\subjects\genAI\final_project\bla
 Python 3.11. Commands are listed in dependency order. Steps marked **GPU** call the model
 (Ollama, `qwen3:4b`) and must run one at a time, never in parallel with the demo load generator.
 
-## Final system: local tag `final-v1`
-- **Code:** local tag `final-v1` (commit `f1fbcb7`). It is not yet published.
+## Final system: tag `final-v1`
+- **Code:** tag `final-v1` on `main` (https://github.com/likhith2366/blackbox).
 - **Config:** `configs/dev_v3e.yaml`.
 - **Model:** `qwen3:4b`, Q4_K_M, digest `359d7dd4bcda…`.
 - **Settings:** temperature 0, seed 7, 8,192-token context.
